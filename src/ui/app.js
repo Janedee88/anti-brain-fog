@@ -31,19 +31,34 @@ function beispieleEntfernen(d) {
   d.kategorien = d.kategorien.filter(c => !Object.hasOwn(BEISPIEL_FRAGEN, c.id) || d.karten.some(k => k.kategorieId === c.id));
   d.beispieleEntfernt = true;
 }
+// Sind die gespeicherten Daten unlesbar, werden sie nie still überschrieben: erst eine Sicherungskopie,
+// und wenn auch die nicht geht, bleibt das Speichern gesperrt.
+let schreibschutz = false;
 function laden() {
+  let roh = null;
   try {
-    const d = JSON.parse(localStorage.getItem(SCHLUESSEL));
+    roh = localStorage.getItem(SCHLUESSEL);
+    if (roh === null) return { kategorien: [], karten: [], beispieleEntfernt: true };
+    const d = JSON.parse(roh);
     if (Array.isArray(d?.kategorien) && Array.isArray(d?.karten)) { beispieleEntfernen(d); return d; }
-  } catch (e) { /* neu starten */ }
+  } catch (e) { /* unten sichern */ }
+  try { localStorage.setItem(`${SCHLUESSEL}.defekt-${Date.now()}`, roh); } catch (e) { schreibschutz = true; }
+  setTimeout(() => hinweis(schreibschutz ? 'Gespeicherte Karten sind beschädigt. Speichern ist gesperrt, damit nichts verloren geht.' : 'Gespeicherte Karten waren beschädigt. Eine Kopie ist aufbewahrt.'), 500);
   return { kategorien: [], karten: [], beispieleEntfernt: true };
 }
+/** Speichert alles. Liefert false, wenn es nicht geklappt hat; die Meldung zeigt sichern() dann selbst. */
 function sichern() {
+  if (schreibschutz) { hinweis('Speichern ist gesperrt, weil die gespeicherten Karten beschädigt sind.'); return false; }
   try {
     const json = JSON.stringify(daten);
     localStorage.setItem(SCHLUESSEL, json);
-    if (json.length > 4200000) hinweis('Der Speicher wird knapp. Nimm weniger oder kleinere Bilder.');
-  } catch (e) { hinweis('Speichern nicht möglich: Der Speicher ist voll.'); }
+    // nach der Erfolgsmeldung des Aufrufers zeigen, sonst überdeckt diese die Warnung
+    if (json.length > 4200000) setTimeout(() => hinweis('Der Speicher wird knapp. Nimm weniger oder kleinere Bilder.'), 1900);
+    return true;
+  } catch (e) {
+    hinweis('Speichern nicht möglich: Der Speicher ist voll. Nimm weniger oder kleinere Bilder.');
+    return false;
+  }
 }
 
 /* ---------- Zustand ---------- */
@@ -114,7 +129,7 @@ function bewerten(stand) {
   if (!k || !zustand.umgedreht || zustand.gesperrt) return;
   zustand.gesperrt = true;
   k.stand = stand;
-  sichern();
+  const gesichert = sichern();
   if (++zustand.bewertungen % 15 === 0) setTimeout(zwischendurch, 1800); // nur alle 15 Karten ein Zitat hervorheben
   const t = zustand.training;
   if (t) {
@@ -125,7 +140,7 @@ function bewerten(stand) {
   $('#aktion').querySelectorAll('button').forEach(b => { b.disabled = true; });
   if (stand === 'verstanden') {
     freude($('#karte').getBoundingClientRect());
-    hinweis('Ins Archiv gelegt');
+    if (gesichert) hinweis('Ins Archiv gelegt');
   }
   zeichneKategorien();
   zeichneVerwaltung();
@@ -199,7 +214,7 @@ function zeichneLeiste() {
 function zeichneKategorien() {
   const eintraege = [
     { id: 'alle', name: 'Alle', zeichen: 'A', anzahl: aktiveIn('alle').length, f: ALLE_FARBE, aktiv: !zustand.archiv && zustand.kategorieId === 'alle' },
-    ...daten.kategorien.map(k => ({ id: k.id, name: k.name, zeichen: k.name.trim().charAt(0).toUpperCase() || '·', anzahl: aktiveIn(k.id).length, f: FARBEN[k.farbe], aktiv: !zustand.archiv && zustand.kategorieId === k.id })),
+    ...daten.kategorien.map(k => ({ id: k.id, name: k.name, zeichen: k.name.trim().charAt(0).toUpperCase() || '·', anzahl: aktiveIn(k.id).length, f: FARBEN[k.farbe] ?? FARBEN.himmel, aktiv: !zustand.archiv && zustand.kategorieId === k.id })),
     { id: 'neu', name: 'Kategorie', zeichen: '＋', f: ALLE_FARBE, neu: true },
     { id: 'archiv', name: 'Archiv', zeichen: '🗄️', anzahl: daten.karten.filter(archiviert).length, f: ARCHIV_FARBE, aktiv: zustand.archiv },
     { id: 'spiel', name: 'Anti Brain Fog', zeichen: '🧠', f: SPIEL_FARBE, link: 'anti-brain-fog.html' }
@@ -263,7 +278,7 @@ function speichereEntwurf() {
   const frage = e.frage.trim(), antwort = e.antwort.trim();
   if (!frage || !antwort) return hinweis('Bitte Frage und Antwort ausfüllen');
   daten.karten.push({ id: uid(), kategorieId: e.kategorieId, frage, antwort, stand: 'neu', bilder: e.bilder });
-  sichern();
+  if (!sichern()) { daten.karten.pop(); return; } // Entwurf bleibt stehen, damit man z. B. ein Bild entfernen kann
   zustand.entwurf = { frage: '', antwort: '', kategorieId: e.kategorieId, bilder: [] };
   zeichne();
   hinweis('Karte gespeichert');
@@ -415,8 +430,9 @@ function kategorieDialog() {
     if (!name) return;
     const neu = { id: uid(), name, farbe: fd.get('farbe') };
     daten.kategorien.push(neu);
+    if (!sichern()) { daten.kategorien.pop(); return; }
     zustand.kategorieId = neu.id; zustand.entwurf.kategorieId = neu.id; zustand.aktuell = null; zustand.verwalten = true; zustand.archiv = false; zustand.uebersicht = false; zustand.training = null;
-    sichern(); zeichne(); hinweis('Kategorie angelegt');
+    zeichne(); hinweis('Kategorie angelegt');
   });
 }
 
@@ -437,9 +453,14 @@ function karteDialog(k) {
   fd => {
     const frage = fd.get('frage').trim(), antwort = $('#dlg [data-feld="antwort"]').innerText.trim();
     if (!frage || !antwort) return hinweis('Frage und Antwort dürfen nicht leer sein');
+    const vorher = k && { ...k };
     if (k) Object.assign(k, { kategorieId: fd.get('kategorie'), frage, antwort, bilder });
     else daten.karten.push({ id: uid(), kategorieId: fd.get('kategorie'), frage, antwort, stand: 'neu', bilder });
-    sichern(); zeichne(); hinweis('Gespeichert');
+    if (!sichern()) {
+      if (k) Object.assign(k, vorher); else daten.karten.pop();
+      return;
+    }
+    zeichne(); hinweis('Gespeichert');
   });
 
   // Beide Hälften wachsen mit dem Text, die Farbe folgt der gewählten Kategorie
@@ -529,8 +550,8 @@ document.addEventListener('click', e => {
       if (!k || !ziel) break;
       const warOffen = zustand.aktuell === k.id;
       k.kategorieId = id;
-      sichern(); zeichne();
-      hinweis(`Verschoben nach „${ziel.name}“`);
+      const ok = sichern(); zeichne();
+      if (ok) hinweis(`Verschoben nach „${ziel.name}“`);
       // Wurde die offene Karte aus der gewählten Kategorie verschoben, kommt die nächste
       if (warOffen && zustand.kategorieId !== 'alle' && zustand.kategorieId !== id) weiter();
       break;
@@ -545,7 +566,7 @@ document.addEventListener('click', e => {
       zeichne(); break;
     case 'zurueck-in-stapel': {
       const k = karte(id);
-      if (k) { k.stand = 'neu'; sichern(); zeichne(); hinweis('Zurück im Stapel'); }
+      if (k) { k.stand = 'neu'; const ok = sichern(); zeichne(); if (ok) hinweis('Zurück im Stapel'); }
       break;
     }
     case 'ziehen': zufallsKarte(); break;
@@ -577,7 +598,7 @@ document.addEventListener('submit', e => {
 
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && e.target.closest?.('#schreibkarte')) { e.preventDefault(); speichereEntwurf(); return; }
-  if ($('#dlg').open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if ($('#dlg').open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
   if ((e.key === ' ' || e.key === 'Enter') && e.target.id === 'karte') { e.preventDefault(); umdrehen(); }
   else if (zustand.umgedreht && e.key === '1') bewerten('wiederholen');
   else if (zustand.umgedreht && e.key === '2') bewerten('hin');

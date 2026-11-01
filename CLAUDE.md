@@ -49,4 +49,4 @@ Regeln:
 
 ## Tests
 
-Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Anti Brain Fog.
+Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Datensicherheit, Anti Brain Fog.

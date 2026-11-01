@@ -26,6 +26,14 @@ final class Pruefer: NSObject, WKNavigationDelegate, WKScriptMessageHandlerWithR
         fenster = NSWindow(contentRect: NSRect(x: 40, y: 40, width: breite, height: hoehe), styleMask: [.borderless], backing: .buffered, defer: false)
         fenster.contentView = webView
         fenster.alphaValue = 0.01 // praktisch unsichtbar, wird aber normal gezeichnet und nicht gedrosselt
+        fenster.level = .floating
+        // Gilt das Fenster als verdeckt (z. B. hinter anderen Fenstern), meldet WebKit „hidden“ und hält
+        // requestAnimationFrame an. Dann hängen Spiele, die am Zeichentakt laufen. Für den Test abschalten.
+        let aus = Selector(("_setWindowOcclusionDetectionEnabled:"))
+        if webView.responds(to: aus) {
+            typealias Setter = @convention(c) (AnyObject, Selector, Bool) -> Void
+            unsafeBitCast(webView.method(for: aus), to: Setter.self)(webView, aus, false)
+        }
         self.skript = skript
         self.ordner = ordner
         super.init()

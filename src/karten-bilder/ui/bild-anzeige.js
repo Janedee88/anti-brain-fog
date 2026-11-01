@@ -6,7 +6,8 @@ const esc = s => String(s).replace(/[&<>"']/g, z => ({ '&': '&amp;', '<': '&lt;'
 /** Ein Bild oder Sticker. Mit `gewaehlt` kommen die Griffe zum Drehen und Skalieren dazu. */
 export function bildHtml(bild, { gewaehlt = false } = {}) {
   const inhalt = bild.art === 'sticker' ? stickerSvg(bild.quelle) : `<img src="${esc(bild.quelle)}" alt="" draggable="false">`;
-  const stil = `--x:${bild.x};--y:${bild.y};--b:${bild.b};--h:${hoehe(bild)};--d:${bild.drehung}deg`;
+  // Nur Zahlen ins style-Attribut, auch wenn die Daten später aus einer importierten Datei stammen
+  const stil = `--x:${Number(bild.x)};--y:${Number(bild.y)};--b:${Number(bild.b)};--h:${Number(hoehe(bild))};--d:${Number(bild.drehung)}deg`;
   const lage = bild.modus === MODI.UMFLUSS ? `umfluss ${seite(bild)}` : 'ueber';
   return `<div class="bild ${lage} ${gewaehlt ? 'gewaehlt' : ''}" data-bild="${esc(bild.id)}" style="${stil}">`
     + `<span class="bild-inhalt">${inhalt}</span>`

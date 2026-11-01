@@ -1,4 +1,4 @@
-import { ergebnisHtml, esc, sekunden } from '../../shared/training/ansichten.js';
+import { ergebnisHtml, sekunden } from '../../shared/training/ansichten.js';
 import { INFO } from '../domain/info.js';
 import { KopfrechnenService } from '../application/kopfrechnen-service.js';
 

@@ -114,15 +114,20 @@ try {
   klick('[data-aktion=spiele]'); await warte(300);
 
   // --- Blitz-Erkennen: Symbol beim Aufblitzen merken und wählen
+  // Jeder Blitz wird einzeln mitgezählt, damit der Test unabhängig vom Timing der Runde bleibt
+  const blitze = [];
+  let imBlitz = false;
+  const beob = new MutationObserver(() => {
+    const jetzt = !!$('#buehne')?.classList.contains('blitz');
+    if (jetzt && !imBlitz) blitze.push($$('#buehne .belegt').map(s => s.textContent.trim()));
+    imBlitz = jetzt;
+  });
+  beob.observe(document.body, { attributes: true, childList: true, subtree: true });
   await zumSpiel('blitz-erkennen'); await warte(200);
-  let aufgeblitzt = [];
-  const beob = new MutationObserver(() => { if ($('#buehne')?.classList.contains('blitz')) aufgeblitzt = $$('#buehne .belegt').map(s => s.textContent.trim()); });
-  beob.observe($('#buehne'), { attributes: true, childList: true, subtree: true });
   for (let i = 1; i <= 20; i++) {
-    aufgeblitzt = [];
-    await bis(() => !$('#optionen').classList.contains('aus') && aufgeblitzt.length, 'Blitz ' + i, 12000);
+    await bis(() => blitze.length >= i && !$('#optionen').classList.contains('aus'), 'Blitz ' + i, 12000);
     if (i === 1) await bild(prefix + 'E1-blitz-auswahl');
-    klick($$('.symbol-knopf').find(k => k.textContent.trim() === aufgeblitzt[0])); await warte(800);
+    klick($$('.symbol-knopf').find(k => k.textContent.trim() === blitze[i - 1][0])); await warte(800);
   }
   beob.disconnect();
   await bis(() => $('.ergebnis'), 'Ergebnis Blitz');

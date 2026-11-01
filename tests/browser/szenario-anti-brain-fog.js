@@ -32,7 +32,7 @@ async function kopfrechnen(fehlerBeiNr = 0) {
 try {
   await warte(1500);
   pruefe('Start ohne Fehler', window.__fehler.length === 0, window.__fehler.join('; '));
-  pruefe('Vier Etappen mit neuen Namen', $$('.etappe b').map(b => b.textContent).join(',') === 'Wiese,Waldpfad,Bergkamm,Gipfel', $$('.etappe b').map(b => b.textContent).join(','));
+  pruefe('Vier Stufen als Liste mit Sternen und Nummer', $$('.etappe b').map(b => b.textContent).join(',') === 'Stufe 1,Stufe 2,Stufe 3,Stufe 4' && $$('.etappe .grad-sterne').map(b => b.textContent).join(',') === '★,★★,★★★,★★★★', $$('.etappe b').map(b => b.textContent).join(','));
   pruefe('Schach lernen und Verlauf stehen unter den Etappen', !!$('[data-aktion=menue]') && !!$('[data-aktion=verlauf]'));
   pruefe('Kleiner Hack als leise Zeile', !!$('.hack') && $('.hack').textContent.length > 10);
   const hackAlt = $('.hack').textContent; klick('.hack'); pruefe('Antippen zeigt den nächsten Hack', $('.hack').textContent !== hackAlt);

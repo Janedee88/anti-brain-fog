@@ -3,7 +3,7 @@ import { tipps } from '../../tipps/ui/tipps.js';
 import { Bestwerte } from '../../shared/training/bestwerte.js';
 import { LocalStorageErgebnisRepository } from '../../shared/training/local-storage-ergebnis-repository.js';
 import { Stufe } from '../../shared/training/stufe.js';
-import { bindeInfo, esc, infoHtml, stufenBild, symbolHtml } from '../../shared/training/ansichten.js';
+import { bindeInfo, esc, infoHtml, symbolHtml } from '../../shared/training/ansichten.js';
 import { erzeugeKopfrechnen } from '../../kopfrechnen/ui/kopfrechnen-spiel.js';
 import { erzeugeFarbwoerter } from '../../farbwoerter/ui/farbwoerter-spiel.js';
 import { erzeugeZahlenMerken } from '../../zahlen-merken/ui/zahlen-merken-spiel.js';
@@ -13,7 +13,7 @@ import { erzeugeVerlauf } from '../../verlauf/ui/verlauf-ansicht.js';
 import { berechneKlarheit } from '../../verlauf/domain/klarheit.js';
 import { zeichneLandschaft } from './landschaft.js';
 
-// Das Menü von Anti Brain Fog. Startseite: vier Etappen (Wiese, Waldpfad, Bergkamm, Gipfel). Eine Etappe zeigt alle Spiele
+// Das Menü von Anti Brain Fog. Startseite: vier Stufen als Liste. Eine Stufe zeigt alle Spiele
 // dieser Stufe. Spiele mit eigenem Menü (Schach lernen) stehen darunter. Die Spiele selbst liegen in eigenen Domänen.
 // Jedes Spiel liefert: schluessel, name, zeichen, beschreibung, info, stufen() und zeige(ansicht, stufe, nav).
 const ergebnisse = new LocalStorageErgebnisRepository();
@@ -22,9 +22,6 @@ const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erz
 const etappenSpiele = spiele.filter(s => !s.eigenesMenue);
 const eigeneSpiele = spiele.filter(s => s.eigenesMenue);
 const verlauf = erzeugeVerlauf({ ergebnisse, spiele });
-
-const FARBEN = { leicht: ['#d3f0e1', '#9bd9b9'], mittel: ['#cfe7f8', '#96c9ee'], schwer: ['#e0d9f8', '#bcaef0'], profi: ['#ffdcca', '#f6b79b'] };
-const farbe = schluessel => `--chip:${FARBEN[schluessel][0]};--streifen:${FARBEN[schluessel][1]}`;
 
 const ansicht = document.querySelector('#ansicht');
 const zustand = { spiel: null, stufe: null, lauf: null, runden: 0, sicht: 0 };
@@ -58,14 +55,13 @@ function zeigeFront() {
   zustand.spiel = null;
   zustand.stufe = null;
   ansicht.innerHTML = `
-    <p class="einleitung">Wohin soll die Reise gehen? Jede Etappe bringt ${etappenSpiele.length} Spiele für einen klaren Kopf.</p>
+    <p class="einleitung">Wähle eine Stufe. Jede bringt ${etappenSpiele.length} Spiele für einen klaren Kopf.</p>
     ${sichtZeile()}
-    <div class="etappen">${Stufe.ALLE.map(s => `
-      <button class="etappe" data-aktion="etappe" data-stufe="${s.schluessel}" style="${farbe(s.schluessel)}">
-        <span class="etappe-bild">${stufenBild(s.schluessel)}</span>
-        <b>${esc(s.name)}</b>
-        <small>${esc(s.untertitel)}</small>
-        <span class="etappe-sterne" aria-label="${s.sterne.length} von 4 Sternen">${s.sterne}</span>
+    <div class="grad-liste">${Stufe.ALLE.map(s => `
+      <button class="grad etappe" data-aktion="etappe" data-stufe="${s.schluessel}">
+        <span class="grad-sterne" aria-label="${s.sterne.length} von 4 Sternen">${s.sterne}</span>
+        <span class="grad-text"><b>${esc(s.name)}</b><small>${esc(s.untertitel)}</small></span>
+        <span class="grad-best">${etappenSpiele.length} Spiele</span>
       </button>`).join('')}</div>
     <h3 class="abschnitt">Zum Lernen</h3>
     <div class="grad-liste">${eigeneSpiele.map(s => spielKarte(s, 'menue', s.beschreibung, '4 Stufen')).join('')}</div>
@@ -91,7 +87,7 @@ function zeigeEtappe(schluessel) {
     .filter(k => ['trainiert', 'wissen'].includes(k.rolle))
     .map(k => ({ ...k, kopf: `${s.name} · ${k.kopf}` })));
   ansicht.innerHTML = `
-    <div class="runde-kopf"><button class="link" data-aktion="front">‹ Etappen</button><span class="spiel-titel">${stufe.sterne} ${esc(stufe.name)}</span></div>
+    <div class="runde-kopf"><button class="link" data-aktion="front">‹ Stufen</button><span class="spiel-titel">${stufe.sterne} ${esc(stufe.name)}</span></div>
     <p class="einleitung">${esc(stufe.untertitel)}. Wähle ein Spiel:</p>
     <div class="grad-liste">${etappenSpiele.map(s => {
       const st = s.stufen().find(x => x.schluessel === schluessel);
@@ -107,7 +103,7 @@ function zeigeMenue(spiel) {
   zustand.spiel = spiel;
   zustand.stufe = null;
   ansicht.innerHTML = `
-    <div class="runde-kopf"><button class="link" data-aktion="front">‹ Etappen</button><span class="spiel-titel">${esc(spiel.zeichen)} ${esc(spiel.name)}</span></div>
+    <div class="runde-kopf"><button class="link" data-aktion="front">‹ Stufen</button><span class="spiel-titel">${esc(spiel.zeichen)} ${esc(spiel.name)}</span></div>
     <p class="einleitung">Wähle eine Stufe:</p>
     <div class="grad-liste">${spiel.stufen().map(s => `
       <button class="grad" data-aktion="stufe" data-stufe="${s.schluessel}">
@@ -155,7 +151,7 @@ document.addEventListener('click', e => {
 
 // Pfeiltasten: durch Listen, Antwortknöpfe und das Zahlenfeld gehen, Enter oder Leertaste wählt.
 // Links und rechts gehören den Info-Karten, solange welche zu sehen sind. Gruppen mit Spalten springen mit hoch und runter eine Zeile.
-const GRUPPEN = '.etappen, .grad-liste, .farb-optionen, .symbol-optionen, .tastenfeld, .v-chips, .row-knoepfe';
+const GRUPPEN = '.grad-liste, .farb-optionen, .symbol-optionen, .tastenfeld, .v-chips, .row-knoepfe';
 
 function pfeilFokus(e) {
   if (!e.key.startsWith('Arrow') || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;

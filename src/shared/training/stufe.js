@@ -14,8 +14,8 @@ export class Stufe {
 }
 
 Stufe.ALLE = Object.freeze([
-  new Stufe('leicht', 'Wiese', '★', 'Sanfter Einstieg'),
-  new Stufe('mittel', 'Waldpfad', '★★', 'Es wird anspruchsvoller'),
-  new Stufe('schwer', 'Bergkamm', '★★★', 'Volle Konzentration'),
-  new Stufe('profi', 'Gipfel', '★★★★', 'Für Geübte')
+  new Stufe('leicht', 'Stufe 1', '★', 'Sanfter Einstieg'),
+  new Stufe('mittel', 'Stufe 2', '★★', 'Es wird anspruchsvoller'),
+  new Stufe('schwer', 'Stufe 3', '★★★', 'Volle Konzentration'),
+  new Stufe('profi', 'Stufe 4', '★★★★', 'Für Geübte')
 ]);

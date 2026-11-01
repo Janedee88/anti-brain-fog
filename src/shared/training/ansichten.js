@@ -47,17 +47,6 @@ const SYMBOLE = {
 /** Ein Linien-Symbol (oder das Zeichen selbst, wenn es kein Linien-Symbol dafür gibt). */
 export const symbolHtml = zeichen => SYMBOLE[zeichen] ?? esc(zeichen);
 
-/** Kleines Bergprofil für jede Etappe: je höher die Stufe, desto höher der Gipfel. Die Farbe kommt aus `color`. */
-export function stufenBild(schluessel) {
-  const berge = {
-    leicht: '<path d="M0 38 C10 24 20 22 32 28 C42 33 52 26 64 38 Z"/>',
-    mittel: '<path d="M0 38 L16 18 L28 30 L42 14 L64 38 Z"/>',
-    schwer: '<path d="M0 38 L10 22 L18 30 L30 8 L40 26 L48 18 L64 38 Z"/>',
-    profi: '<path d="M0 38 L24 20 L32 7 L40 20 L64 38 Z"/><path d="M32 7V0" stroke="#c18a00" fill="none"/><path d="M32 0L39 2.5L32 5Z" fill="#c18a00"/>'
-  };
-  return `<svg class="stufen-bild" viewBox="0 0 64 40" fill="currentColor" aria-hidden="true">${berge[schluessel] ?? ''}</svg>`;
-}
-
 /**
  * Nice to know als schmale Karten zum seitlichen Wischen. Die Pfeile und der Zähler sitzen oben rechts,
  * damit sie keinen Text verdecken. info = { karten: [{ symbol, kopf, text }] }

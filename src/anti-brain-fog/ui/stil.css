@@ -8,7 +8,7 @@
   box-shadow: 0 10px 22px -14px rgba(70, 90, 120, .5); transition: transform .15s;
 }
 .grad:active { transform: scale(.98); }
-.grad-sterne { min-width: 64px; color: #c18a00; font-size: .95rem; letter-spacing: .1em; }
+.grad-sterne { min-width: 76px; color: #c18a00; font-size: .95rem; letter-spacing: .1em; }
 .grad-text b { display: block; font: 700 1.1rem var(--serif); }
 .grad-text small { color: var(--muted); }
 .grad-best { margin-left: auto; text-align: right; font-size: .8rem; color: var(--muted); }
@@ -125,19 +125,6 @@
 .info-punkt { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(120, 140, 170, .35); cursor: pointer; transition: width .25s, background .25s; }
 .info-punkt.aktiv { width: 22px; background: #c18a00; }
 
-/* Startseite: die vier Etappen */
-.etappen { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.etappe {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
-  background: linear-gradient(160deg, var(--chip), #fff); border: 1px solid var(--kante); border-radius: 20px; box-shadow: 0 12px 24px -16px rgba(70, 90, 120, .55); transition: transform .15s;
-}
-.etappe:active { transform: scale(.97); }
-.etappe:focus-visible { outline: 3px solid #3a78d8; outline-offset: 2px; }
-.etappe-bild { display: block; margin-bottom: 6px; color: var(--streifen); }
-.stufen-bild { display: block; width: 76px; height: auto; }
-.etappe b { font: 700 1.15rem var(--serif); }
-.etappe small { color: var(--muted); font-size: .8rem; }
-.etappe-sterne { margin-top: 6px; color: #c18a00; font-size: .85rem; letter-spacing: .1em; }
 .abschnitt { margin: 24px 2px 8px; color: var(--muted); font: 700 .72rem var(--sans); letter-spacing: .14em; text-transform: uppercase; }
 
 /* Verlauf */

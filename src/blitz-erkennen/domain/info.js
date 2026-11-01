@@ -1,11 +1,12 @@
-// Nice to know zur Übung: kurze Karten zum Wischen. Frech formuliert, aber ehrlich: Spiele sind kein Medikament.
-// `rolle` steuert, welche Karten auf der Etappen-Seite erscheinen (trainiert, wissen); die Überschrift darf frei klingen.
+// Nice to know zur Übung: kurze Karten zum Wischen. Jede Übung hat dieselbe Ordnung: was sie im Kopf tut, was sie bringt,
+// was du im Alltag dafür tun kannst und was ehrlich nicht belegt ist. `rolle` steuert, welche Karten auf der Etappen-Seite erscheinen.
 export const INFO = {
   karten: [
-    { rolle: 'trainiert', symbol: '🧠', kopf: 'Unter der Haube', text: 'Du testest, wie schnell dein Kopf Gesehenes verarbeitet. Die Zeit passt sich dir an, du bist immer an deiner Grenze.' },
+    { rolle: 'trainiert', symbol: '🧠', kopf: 'Im Kopf', text: 'Du testest, wie schnell dein Sehsystem ein kurzes Bild erfasst und deine Aufmerksamkeit dorthin springt. Die Zeit passt sich dir an, du übst immer an deiner Grenze.' },
     { rolle: 'zeit', symbol: '📈', kopf: 'Bleib dran', text: 'Mit Übung reichen dir kürzere Blitze. Das Tempo des Sehens lässt sich trainieren.' },
-    { rolle: 'wissen', symbol: '💡', kopf: 'Wusstest du?', text: 'In der ACTIVE-Studie hatten ältere Menschen nach einem Tempotraining zehn Jahre später rund 29 % weniger Demenzfälle.' },
-    { rolle: 'schutz', symbol: '🛡️', kopf: 'Gegen den Bremsklotz', text: 'Das Verarbeitungstempo nimmt mit dem Alter ab, Training scheint das zu bremsen. Für dieses Spiel ist das nicht gezeigt.' },
-    { rolle: 'forschung', symbol: '🔬', kopf: 'Ehrlich gesagt', text: 'Der am besten untersuchte Ansatz, trotzdem keine Garantie. Der Browser misst nur auf etwa 16 Millisekunden genau.' }
+    { rolle: 'wissen', symbol: '💡', kopf: 'Wusstest du?', text: 'In der ACTIVE-Studie (rund 2.800 Ältere) hatten Teilnehmende mit Tempotraining und Auffrischung zehn Jahre später etwa 29 % weniger Demenzdiagnosen. Das Training war ein anderes Computerprogramm, nicht dieses Spiel.' },
+    { rolle: 'alltag', symbol: '💡', kopf: 'Augen entlasten', text: 'Schau alle 20 Minuten für 20 Sekunden in die Ferne (20-20-20-Regel). Das entlastet die Augen bei langer Bildschirmarbeit.' },
+    { rolle: 'alltag', symbol: '💡', kopf: 'Bewegung hilft mit', text: 'Ausdauerbewegung geht in Studien mit etwas besserer Aufmerksamkeit und etwas höherem Denktempo einher. Der Effekt ist eher klein, ein zügiger Spaziergang ist ein guter Anfang.' },
+    { rolle: 'forschung', symbol: '🔬', kopf: 'Ehrlich gesagt', text: 'Dieses Spiel ist nicht das Training aus der Studie. Außerdem misst ein Browser nur auf etwa 16 Millisekunden genau.' }
   ]
 };

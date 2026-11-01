@@ -35,6 +35,24 @@
 }
 .taste:active { transform: scale(.94); }
 .taste.ok { background: #d3f0e1; color: #1e5c41; }
+.taste.ganze-zeile { grid-column: 1 / -1; }
+
+/* Kassensturz: der Kassenbon und das Tipp-Fenster vor Stufe 1 */
+.bon {
+  max-width: 320px; margin: 4px auto 0; padding: 14px 18px 12px; font-variant-numeric: tabular-nums;
+  background: #fffdf8; border: 1px solid rgba(214, 196, 150, .45); border-radius: 4px; box-shadow: 0 10px 20px -16px rgba(70, 90, 120, .6);
+  /* gezackter unterer Rand wie bei einem abgerissenen Bon */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x;
+}
+.bon-zeile { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 1.15rem; }
+.bon-zeile.summe { margin-top: 6px; padding-top: 8px; border-top: 2px dashed rgba(120, 140, 170, .45); font-weight: 700; }
+.bon-frage { margin: 14px 0 8px; text-align: center; font-size: 1.05rem; font-weight: 600; }
+.tipp-fenster { margin-top: 8px; padding: 20px 20px 16px; background: rgba(255, 255, 255, .82); border: 1px solid var(--kante); border-radius: 22px; box-shadow: 0 18px 30px -20px rgba(70, 90, 120, .55); }
+.tipp-fenster h3 { margin: 0 0 12px; font-size: 1.2rem; }
+.tipp-fenster ol { display: flex; flex-direction: column; gap: 12px; margin: 0 0 16px; padding-left: 1.4em; }
+.tipp-fenster li b { display: block; }
+.tipp-fenster li span { color: #3c4a5f; line-height: 1.45; }
 
 .ergebnis { text-align: center; padding: 24px 16px; background: var(--glas); border: 2px solid var(--kante); border-radius: 22px; box-shadow: 0 18px 36px -18px rgba(70, 90, 120, .5); }
 .ergebnis.klar { border-color: #8fd3b0; }

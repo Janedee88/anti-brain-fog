@@ -8,6 +8,7 @@ import { erzeugeKopfrechnen } from '../../kopfrechnen/ui/kopfrechnen-spiel.js';
 import { erzeugeFarbwoerter } from '../../farbwoerter/ui/farbwoerter-spiel.js';
 import { erzeugeZahlenMerken } from '../../zahlen-merken/ui/zahlen-merken-spiel.js';
 import { erzeugeBlitzErkennen } from '../../blitz-erkennen/ui/blitz-spiel.js';
+import { erzeugeKassensturz } from '../../kassensturz/ui/kassensturz-spiel.js';
 import { erzeugeSchach } from '../../schach-lernen/ui/schach-spiel.js';
 import { erzeugeVerlauf } from '../../verlauf/ui/verlauf-ansicht.js';
 import { berechneKlarheit } from '../../verlauf/domain/klarheit.js';
@@ -18,7 +19,7 @@ import { zeichneLandschaft } from './landschaft.js';
 // Jedes Spiel liefert: schluessel, name, zeichen, beschreibung, info, stufen() und zeige(ansicht, stufe, nav).
 const ergebnisse = new LocalStorageErgebnisRepository();
 const bestwerte = new Bestwerte(ergebnisse);
-const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erzeugeBlitzErkennen, erzeugeSchach].map(erzeuge => erzeuge({ bestwerte }));
+const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erzeugeBlitzErkennen, erzeugeKassensturz, erzeugeSchach].map(erzeuge => erzeuge({ bestwerte }));
 const etappenSpiele = spiele.filter(s => !s.eigenesMenue);
 const eigeneSpiele = spiele.filter(s => s.eigenesMenue);
 const verlauf = erzeugeVerlauf({ ergebnisse, spiele });

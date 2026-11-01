@@ -46,10 +46,10 @@ try {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); await warte(100);
   pruefe('Pfeiltaste bewegt den Fokus auf eine Etappe', document.activeElement?.classList.contains('etappe'), document.activeElement?.className);
 
-  // Alle vier Etappen zeigen vier Spiele
+  // Alle vier Stufen zeigen fünf Spiele
   for (const s of ['leicht', 'mittel', 'schwer', 'profi']) {
     klick(`[data-stufe=${s}]`); await warte(200);
-    pruefe(`Etappe ${s}: vier Spiele und Info-Karten`, $$('[data-aktion=spielstart]').length === 4 && !!$('.info-spur'), $$('[data-aktion=spielstart]').length);
+    pruefe(`Stufe ${s}: fünf Spiele und Info-Karten`, $$('[data-aktion=spielstart]').length === 5 && !!$('.info-spur'), $$('[data-aktion=spielstart]').length);
     klick('[data-aktion=front]'); await warte(150);
   }
   klick('[data-stufe=leicht]'); await warte(300);
@@ -172,10 +172,54 @@ try {
   pruefe('Schach: Ergebnis 7 von 8', e?.spiel === 'schach-lernen' && e.wert === 7 && e.anzahl === 8, JSON.stringify(e));
   klick('[data-aktion=spiele]'); await warte(300);
 
+  // --- Kassensturz: Geld-Rechnung, Einkäufe und eine Runde mit einem bewussten Fehler
+  const geld = await import('/src/kassensturz/domain/geld.js');
+  pruefe('Kassensturz: Eingabe wird zu Cent', geld.alsCent('12,2') === 1220 && geld.alsCent('12') === 1200 && geld.alsCent('0,05') === 5 && geld.alsCent('7.5') === 750 && geld.alsCent('1,234') === null && geld.alsCent('') === null);
+  pruefe('Kassensturz: Beträge wie an der Kasse', geld.euro(249) === '2,49 €' && geld.euro(300) === '3 €' && geld.euro(5) === '0,05 €' && geld.euro(1220) === '12,20 €');
+  const { erzeugeEinkaeufe } = await import('/src/kassensturz/domain/einkauf.js');
+  const stimmig = ['leicht', 'mittel', 'schwer', 'profi'].every(st => erzeugeEinkaeufe(st, 400).every(a => {
+    const summe = a.posten.reduce((x, p) => x + p.cent, 0);
+    return a.art === 'summe' ? a.ergebnis === summe : a.schein > summe && a.ergebnis === a.schein - summe && a.frage.includes(`${a.schein / 100} €`);
+  }));
+  pruefe('Kassensturz: 1.600 zufällige Einkäufe rechnen richtig, Rückgeld immer positiv', stimmig);
+  const leichtePreise = erzeugeEinkaeufe('leicht', 200).every(a => a.posten.length === 2 && a.posten.every(p => p.cent % 100 === 0));
+  pruefe('Kassensturz: Stufe 1 hat zwei Artikel mit glatten Euro-Preisen', leichtePreise);
+
+  klick('[data-stufe=leicht]'); await warte(300);
+  await zumSpiel('kassensturz'); await warte(300);
+  pruefe('Kassensturz Stufe 1: erst ein Fenster mit Tipps zum schnelleren Rechnen', !!$('.tipp-fenster') && $$('.tipp-fenster li').length === 4 && !$('.bon'), $$('.tipp-fenster li').length);
+  await bild(prefix + 'K0-kasse-tipps');
+  klick('[data-aktion=kasse-start]'); await warte(300);
+  pruefe('Kassensturz: nach „Los geht’s“ erscheint der Kassenbon mit Zahlenfeld und Komma', !!$('.bon') && $$('.bon-zeile').length >= 2 && !!$('[data-aktion=komma]') && $('#nummer').textContent === 'Einkauf 1 von 10');
+  pruefe('Kassensturz: alle 13 Tasten sind sichtbar, auch ✓', $$('.tastenfeld .taste').length === 13 && $$('.tastenfeld .taste').every(t => t.getBoundingClientRect().height > 40), $$('.tastenfeld .taste').filter(t => !t.getBoundingClientRect().height).map(t => t.textContent).join(' '));
+  await bild(prefix + 'K1-kasse-bon');
+  const centVon = t => geld.alsCent(t.replace(' €', '').trim());
+  const tippeBetrag = cent => {
+    const text = Math.floor(cent / 100) + (cent % 100 ? ',' + String(cent % 100).padStart(2, '0') : '');
+    for (const z of text) klick(z === ',' ? '[data-aktion=komma]' : `[data-aktion=ziffer][data-z="${z}"]`);
+  };
+  for (let i = 1; i <= 10; i++) {
+    await bis(() => $('#nummer')?.textContent === `Einkauf ${i} von 10`, 'Einkauf ' + i);
+    const summe = $$('.bon-zeile:not(.summe) span:last-child').reduce((x, el) => x + centVon(el.textContent), 0);
+    const schein = /Du gibst (\d+) €/.exec($('.bon-frage').textContent);
+    const richtig = schein ? Number(schein[1]) * 100 - summe : summe;
+    tippeBetrag(i === 4 ? richtig + 100 : richtig);
+    if (i === 4) pruefe('Kassensturz: Eingabe zeigt den Betrag mit €', $('#antwortfeld').textContent.endsWith(' €'), $('#antwortfeld').textContent);
+    klick('[data-aktion=pruefen]');
+    await warte(i === 4 ? 1500 : 350);
+  }
+  await bis(() => $('.ergebnis'), 'Ergebnis Kassensturz');
+  e = ergebnisse().at(-1);
+  pruefe('Kassensturz: Ergebnis gespeichert (10 Einkäufe, 1 Fehler, 5 s Strafe)', e?.spiel === 'kassensturz' && e.anzahl === 10 && e.fehler === 1 && e.strafMs === 5000 && e.stufe === 'leicht', JSON.stringify(e));
+  klick('[data-aktion=nochmal]'); await warte(300);
+  pruefe('Kassensturz: bei „Nochmal“ kommt das Tipp-Fenster nicht erneut', !$('.tipp-fenster') && !!$('.bon'));
+  klick('[data-aktion=abbrechen]'); await warte(300);
+  klick('[data-aktion=front]'); await warte(300);
+
   // --- Verlauf: Zettel
   klick('[data-aktion=verlauf]'); await warte(400);
-  pruefe('Verlauf: ein Zettel für jedes Spiel und jede Stufe (5 × 4)', $$('.zettel-mini').length === 20, $$('.zettel-mini').length);
-  pruefe('Verlauf: gespielte Zettel zeigen Runden und Bestwert', $$('.zettel-mini:not(.leer)').length >= 5 && $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small').textContent.includes('2 Runden · Bestzeit'), $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small')?.textContent);
+  pruefe('Verlauf: ein Zettel für jedes Spiel und jede Stufe (6 × 4)', $$('.zettel-mini').length === 24, $$('.zettel-mini').length);
+  pruefe('Verlauf: gespielte Zettel zeigen Runden und Bestwert', $$('.zettel-mini:not(.leer)').length >= 6 && $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small').textContent.includes('2 Runden · Bestzeit'), $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small')?.textContent);
   await bild(prefix + 'G0-zettel');
   klick('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht]'); await warte(250);
   pruefe('Zettel: Bestzeit ganz oben', $('.zettel > :first-child')?.classList.contains('zettel-best') && $('.zettel-best small').textContent === 'Bestzeit' && /\d/.test($('.zettel-best b').textContent), $('.zettel-best')?.textContent);
@@ -189,7 +233,7 @@ try {
   const notiz = $('.zettel-zeile .v-notiz'); notiz.value = 'Mit Kaffee'; notiz.dispatchEvent(new Event('change', { bubbles: true })); await warte(200);
   pruefe('Zettel: Notiz gespeichert', Object.values(JSON.parse(localStorage.getItem('anti-brain-fog.notizen.v1') || '{}')).includes('Mit Kaffee'));
   klick('[data-aktion=v-zurueck]'); await warte(250);
-  pruefe('Zettel: zurück zur Übersicht', $$('.zettel-mini').length === 20);
+  pruefe('Zettel: zurück zur Übersicht', $$('.zettel-mini').length === 24);
   klick('.zettel-mini[data-spiel=zahlen-merken][data-stufe=leicht]'); await warte(250);
   pruefe('Zettel: Zahlen merken zeigt „Bestwert 3 Ziffern“', $('.zettel-best small')?.textContent === 'Bestwert' && $('.zettel-best b')?.textContent.includes('3 Ziffern'), $('.zettel-best')?.textContent);
   klick('[data-aktion=v-zurueck]'); await warte(250);

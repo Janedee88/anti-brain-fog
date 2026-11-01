@@ -18,7 +18,7 @@ const tagUndZeit = t => `${tag(t)} ${new Date(t).toLocaleTimeString('de-DE', { h
  * Zeichnet den Verlauf als SVG. art: 'linie', 'balken' oder 'punkte' (Punkte mit Trendgerade).
  * „Oben ist besser“: bei Zeiten steht der kleinste Wert oben, so zeigt jede Verbesserung nach oben.
  */
-export function diagrammSvg({ eintraege, art, formatWert, formatDelta, kleinerIstBesser }) {
+export function diagrammSvg({ eintraege, art, formatWert, formatDelta, kleinerIstBesser, hoehe = HOEHE }) {
   const daten = eintraege.slice(-30);
   const n = daten.length;
   if (n < 2) return '<p class="hinweis-klein">Ab zwei Runden zeigt sich hier die Entwicklung.</p>';
@@ -31,7 +31,7 @@ export function diagrammSvg({ eintraege, art, formatWert, formatDelta, kleinerIs
   min -= luft;
   max += luft;
 
-  const h = HOEHE - OBEN - UNTEN;
+  const h = hoehe - OBEN - UNTEN;
   const b = BREITE - LINKS - RECHTS;
   const boden = OBEN + h;
   const x = i => LINKS + (b * (i + 0.5)) / n;
@@ -67,9 +67,9 @@ export function diagrammSvg({ eintraege, art, formatWert, formatDelta, kleinerIs
   }
 
   return `
-    <svg class="diagramm" viewBox="0 0 ${BREITE} ${HOEHE}" role="img" aria-label="Verlauf, oben ist besser">
+    <svg class="diagramm" viewBox="0 0 ${BREITE} ${hoehe}" role="img" aria-label="Verlauf, oben ist besser">
       ${gitter}${figur}
-      <text x="${x(0)}" y="${HOEHE - 8}" text-anchor="start">${tag(daten[0].zeitpunkt)}</text>
-      <text x="${x(n - 1)}" y="${HOEHE - 8}" text-anchor="end">${tag(daten[n - 1].zeitpunkt)}</text>
+      <text x="${x(0)}" y="${hoehe - 8}" text-anchor="start">${tag(daten[0].zeitpunkt)}</text>
+      <text x="${x(n - 1)}" y="${hoehe - 8}" text-anchor="end">${tag(daten[n - 1].zeitpunkt)}</text>
     </svg>`;
 }

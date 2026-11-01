@@ -44,7 +44,7 @@ Regeln:
 - `tipps`: kleine Alltags-Hacks (Lernen, Schlaf, Fokus). Nur aufnehmen, was zur Forschung passt, sonst mit „kann“ formulieren.
 - `zitate`: Zitate am Seitenrand. Nur Zitate aufnehmen, deren Urheber sicher ist; unbelegte als „sinngemäß“ kennzeichnen.
 - `shared/training`: Stufen, Bewertung, Bestwerte und Ergebnis-Speicher, die alle Spiele teilen.
-- `verlauf`: alle gespielten Runden mit Veränderung, Notizen und Diagramm; berechnet auch die Klarheit des Tages. Liest nur die Ergebnisse aus `shared/training`.
+- `verlauf`: ein Zettel pro Spiel und Stufe (Bestwert oben, kleines Diagramm, alle Runden mit Veränderung und Notiz); berechnet auch die Klarheit des Tages. Liest nur die Ergebnisse aus `shared/training`.
 - `karten-bilder`: Bilder und Sticker auf der unteren Kartenhälfte (verschieben, skalieren, drehen; „über dem Text“ oder „Text umfließt“). Fotos werden vor dem Speichern verkleinert.
 
 ## Tests

@@ -172,21 +172,30 @@ try {
   pruefe('Schach: Ergebnis 7 von 8', e?.spiel === 'schach-lernen' && e.wert === 7 && e.anzahl === 8, JSON.stringify(e));
   klick('[data-aktion=spiele]'); await warte(300);
 
-  // --- Verlauf
+  // --- Verlauf: Zettel
   klick('[data-aktion=verlauf]'); await warte(400);
-  pruefe('Verlauf: Chips für alle fünf gespielten Spiele', $$('.v-chips')[0]?.querySelectorAll('.v-chip').length === 5, $$('.v-chips')[0]?.textContent);
-  klick('[data-spiel=kopfrechnen]'); await warte(200);
-  pruefe('Verlauf: zwei Runden Kopfrechnen mit Veränderung', $$('.v-eintrag').length === 2 && $$('.v-delta').some(d => /[▲▼]/.test(d.textContent)) && $$('.v-delta').some(d => d.textContent.includes('erste Runde')), $$('.v-delta').map(d => d.textContent).join(' | '));
+  pruefe('Verlauf: ein Zettel für jedes Spiel und jede Stufe (5 × 4)', $$('.zettel-mini').length === 20, $$('.zettel-mini').length);
+  pruefe('Verlauf: gespielte Zettel zeigen Runden und Bestwert', $$('.zettel-mini:not(.leer)').length >= 5 && $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small').textContent.includes('2 Runden · Bestzeit'), $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small')?.textContent);
+  await bild(prefix + 'G0-zettel');
+  klick('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht]'); await warte(250);
+  pruefe('Zettel: Bestzeit ganz oben', $('.zettel > :first-child')?.classList.contains('zettel-best') && $('.zettel-best small').textContent === 'Bestzeit' && /\d/.test($('.zettel-best b').textContent), $('.zettel-best')?.textContent);
+  pruefe('Zettel: zwei Runden, die neueste oben, mit Veränderung', $$('.zettel-zeile').length === 2 && /[▲▼]/.test($$('.zettel-zeile .v-delta')[0].textContent) && $$('.zettel-zeile .v-delta')[1].textContent.includes('erste Runde'), $$('.zettel-zeile .v-delta').map(d => d.textContent).join(' | '));
   const delta = $$('.v-delta')[0].textContent;
-  pruefe('Verlauf: Veränderung hat Vorzeichen und Einheit (zum Beispiel „▼ −8,5 s“)', /[+−]\d+,\d s/.test(delta), delta);
-  pruefe('Verlauf: Diagramm (Linie)', !!$('svg.diagramm circle') && !!$('svg.diagramm path'));
-  klick('[data-art=balken]'); await warte(150); pruefe('Verlauf: Diagramm (Balken)', $$('svg.diagramm rect').length >= 2);
-  klick('[data-art=punkte]'); await warte(150); pruefe('Verlauf: Diagramm (Punkte + Trend)', !!$('svg.diagramm line[stroke-dasharray]') && $$('svg.diagramm circle').length === 2);
-  await bild(prefix + 'G1-verlauf');
-  const notiz = $('.v-notiz'); notiz.value = 'Mit Kaffee'; notiz.dispatchEvent(new Event('change', { bubbles: true })); await warte(200);
-  pruefe('Verlauf: Notiz gespeichert', Object.values(JSON.parse(localStorage.getItem('anti-brain-fog.notizen.v1') || '{}')).includes('Mit Kaffee'));
-  klick('[data-spiel=zahlen-merken]'); await warte(200);
-  pruefe('Verlauf: Zahlen merken zeigt „3 Ziffern“', $('.v-wert')?.textContent.includes('3 Ziffern'), $('.v-wert')?.textContent);
+  pruefe('Zettel: Veränderung hat Vorzeichen und Einheit (zum Beispiel „▼ −8,5 s“)', /[+−]\d+,\d s/.test(delta), delta);
+  pruefe('Zettel: kleines Diagramm (Punkte + Trend)', !!$('svg.diagramm line[stroke-dasharray]') && $$('svg.diagramm circle').length === 2 && $('svg.diagramm').getAttribute('viewBox').endsWith(' 120'));
+  klick('[data-art=balken]'); await warte(150); pruefe('Zettel: Diagramm als Balken', $$('svg.diagramm rect').length >= 2);
+  klick('[data-art=punkte]'); await warte(150);
+  await bild(prefix + 'G1-zettel-kopfrechnen');
+  const notiz = $('.zettel-zeile .v-notiz'); notiz.value = 'Mit Kaffee'; notiz.dispatchEvent(new Event('change', { bubbles: true })); await warte(200);
+  pruefe('Zettel: Notiz gespeichert', Object.values(JSON.parse(localStorage.getItem('anti-brain-fog.notizen.v1') || '{}')).includes('Mit Kaffee'));
+  klick('[data-aktion=v-zurueck]'); await warte(250);
+  pruefe('Zettel: zurück zur Übersicht', $$('.zettel-mini').length === 20);
+  klick('.zettel-mini[data-spiel=zahlen-merken][data-stufe=leicht]'); await warte(250);
+  pruefe('Zettel: Zahlen merken zeigt „Bestwert 3 Ziffern“', $('.zettel-best small')?.textContent === 'Bestwert' && $('.zettel-best b')?.textContent.includes('3 Ziffern'), $('.zettel-best')?.textContent);
+  klick('[data-aktion=v-zurueck]'); await warte(250);
+  klick('.zettel-mini[data-spiel=kopfrechnen][data-stufe=profi]'); await warte(250);
+  pruefe('Zettel: leerer Zettel sagt, dass noch nichts gespielt wurde', $$('.zettel-zeile').length === 0 && $('.zettel').textContent.includes('noch nichts'));
+  klick('[data-aktion=v-zurueck]'); await warte(250);
   klick('[data-aktion=spiele]'); await warte(300);
   pruefe('Zurück zur Startseite', $$('.etappe').length === 4);
   const sichtEnde = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--klarheit'));

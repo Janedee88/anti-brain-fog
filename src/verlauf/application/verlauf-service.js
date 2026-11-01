@@ -10,16 +10,6 @@ export class VerlaufService {
     this.#notizen = notizen;
   }
 
-  /** { spiel: { stufe: Anzahl der Runden } } für alle Spiele, zu denen es Runden gibt. */
-  uebersicht() {
-    const karte = {};
-    for (const e of this.#ergebnisse.alle()) {
-      karte[e.spiel] ??= {};
-      karte[e.spiel][e.stufe] = (karte[e.spiel][e.stufe] ?? 0) + 1;
-    }
-    return karte;
-  }
-
   /** Alle Runden eines Spiels auf einer Stufe (älteste zuerst) mit Veränderung und Notiz, dazu die Kennzahlen. */
   verlauf(spiel, stufe) {
     const roh = this.#ergebnisse.alle().filter(e => e.spiel === spiel && e.stufe === stufe);

@@ -43,10 +43,13 @@ final class Pruefer: NSObject, WKNavigationDelegate, WKScriptMessageHandlerWithR
 
     func userContentController(_ c: WKUserContentController, didReceive nachricht: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         let name = (nachricht.body as? String) ?? "bild"
-        webView.takeSnapshot(with: WKSnapshotConfiguration()) { bild, _ in
+        webView.takeSnapshot(with: WKSnapshotConfiguration()) { bild, fehler in
             if let bild = bild, let tiff = bild.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
                let png = rep.representation(using: .png, properties: [:]) {
-                try? png.write(to: URL(fileURLWithPath: self.ordner + "/" + name + ".png"))
+                do { try png.write(to: URL(fileURLWithPath: self.ordner + "/" + name + ".png")) }
+                catch { FileHandle.standardError.write("Bild \(name) nicht gespeichert: \(error)\n".data(using: .utf8)!) }
+            } else {
+                FileHandle.standardError.write("Bild \(name) nicht aufgenommen: \(String(describing: fehler))\n".data(using: .utf8)!)
             }
             replyHandler("ok", nil)
         }

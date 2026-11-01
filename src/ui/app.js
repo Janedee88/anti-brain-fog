@@ -1,5 +1,7 @@
 import { erzeugeFeuerwerk } from './feuerwerk.js';
 import { zwischendurch } from '../zitate/ui/zitat-anzeige.js';
+import { antwortFlaeche, bildLeisteHtml } from '../karten-bilder/ui/bild-anzeige.js';
+import { bindeBildEditor } from '../karten-bilder/ui/bild-editor.js';
 
 /* ---------- Pastellfarben der Kategorien ---------- */
 const FARBEN = {
@@ -37,7 +39,11 @@ function laden() {
   return { kategorien: [], karten: [], beispieleEntfernt: true };
 }
 function sichern() {
-  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(daten)); } catch (e) { hinweis('Speichern nicht möglich'); }
+  try {
+    const json = JSON.stringify(daten);
+    localStorage.setItem(SCHLUESSEL, json);
+    if (json.length > 4200000) hinweis('Der Speicher wird knapp. Nimm weniger oder kleinere Bilder.');
+  } catch (e) { hinweis('Speichern nicht möglich: Der Speicher ist voll.'); }
 }
 
 /* ---------- Zustand ---------- */
@@ -52,7 +58,7 @@ function ladeLeiste() {
 function speichereLeiste() {
   try { localStorage.setItem(LEISTE_SCHLUESSEL, zustand.leisteZu ? 'zu' : 'offen'); } catch (e) { /* nicht schlimm */ }
 }
-const zustand = { bewertungen: 0, entwurf: { frage: '', antwort: '', kategorieId: 'alle' }, leisteZu: ladeLeiste(), kategorieId: 'alle', aktuell: null, umgedreht: false, neueKarte: false, gesperrt: false, verwalten: false, archiv: false, uebersicht: false, training: null, verschiebeKarte: null };
+const zustand = { bewertungen: 0, entwurf: { frage: '', antwort: '', kategorieId: 'alle', bilder: [] }, leisteZu: ladeLeiste(), kategorieId: 'alle', aktuell: null, umgedreht: false, neueKarte: false, gesperrt: false, verwalten: false, archiv: false, uebersicht: false, training: null, verschiebeKarte: null };
 const feuerwerk = erzeugeFeuerwerk(document.getElementById('feuerwerk'));
 
 const $ = s => document.querySelector(s);
@@ -220,6 +226,7 @@ function zeichneBuehne() {
   zeichneBuehneInhalt();
   aktualisiereLeiste();
   document.querySelectorAll('#schreibkarte textarea').forEach(wachsen);
+  bindeSchreibkartenBilder();
 }
 
 /* ---------- Offene Karte zum direkten Schreiben ---------- */
@@ -237,20 +244,27 @@ function schreibkarteHtml() {
         <textarea name="frage" class="vorn" rows="1" placeholder="Frage …" aria-label="Frage oder Begriff (obere Hälfte)">${esc(e.frage)}</textarea>
       </div>
       <div class="unten">
-        <textarea name="antwort" class="hinten" rows="5" placeholder="Antwort …" aria-label="Antwort oder Erklärung (untere Hälfte)">${esc(e.antwort)}</textarea>
+        ${antwortFlaeche(e.bilder, `<div class="hinten" role="textbox" aria-multiline="true" aria-label="Antwort oder Erklärung (untere Hälfte)" data-platzhalter="Antwort …" data-feld="antwort" data-antwort-text>${esc(e.antwort)}</div>`, { bearbeiten: true })}
+        ${bildLeisteHtml()}
       </div>
     </div>
     <div class="knoepfe"><button class="btn gross" type="submit">Karte speichern</button></div>
   </form>`;
 }
 
+// Bilder und Sticker der offenen Schreibkarte: Die Liste gehört zum Entwurf und bleibt beim Neuzeichnen erhalten
+function bindeSchreibkartenBilder() {
+  const flaeche = $('#schreibkarte .antwort-flaeche');
+  if (flaeche) bindeBildEditor({ flaeche, bilder: zustand.entwurf.bilder, beiAenderung: liste => { zustand.entwurf.bilder = liste; }, meldung: hinweis });
+}
+
 function speichereEntwurf() {
   const e = zustand.entwurf;
   const frage = e.frage.trim(), antwort = e.antwort.trim();
   if (!frage || !antwort) return hinweis('Bitte Frage und Antwort ausfüllen');
-  daten.karten.push({ id: uid(), kategorieId: e.kategorieId, frage, antwort, stand: 'neu' });
+  daten.karten.push({ id: uid(), kategorieId: e.kategorieId, frage, antwort, stand: 'neu', bilder: e.bilder });
   sichern();
-  zustand.entwurf = { frage: '', antwort: '', kategorieId: e.kategorieId };
+  zustand.entwurf = { frage: '', antwort: '', kategorieId: e.kategorieId, bilder: [] };
   zeichne();
   hinweis('Karte gespeichert');
   $('#schreibkarte textarea[name="frage"]')?.focus();
@@ -306,7 +320,7 @@ function zeichneBuehneInhalt() {
     <div class="szene" style="--papier:${f.papier};--streifen:${f.streifen}">
       <div class="indexkarte lern ${zustand.umgedreht ? 'aufgedeckt' : ''} ${zustand.neueKarte ? 'ein' : ''}" id="karte" data-aktion="umdrehen" tabindex="0" role="button" aria-expanded="${zustand.umgedreht}" aria-label="Antwort aufdecken">
         <div class="oben"><div class="frage">${esc(k.frage)}</div></div>
-        <div class="unten"><div class="antwort">${esc(k.antwort)}</div>
+        <div class="unten">${antwortFlaeche(k.bilder ?? [], `<div class="antwort" data-antwort-text>${esc(k.antwort)}</div>`)}
           <svg class="pfeil" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       </div>
       <div class="werkzeuge">
@@ -409,20 +423,22 @@ function kategorieDialog() {
 function karteDialog(k) {
   const vorgabe = k?.kategorieId ?? zustand.kategorieId;
   const f = farbeVon(vorgabe);
+  const bilder = structuredClone(k?.bilder ?? []);
   dialog(`<div class="indexkarte" id="indexkarte" style="--papier:${f.papier};--streifen:${f.streifen}">
       <div class="oben">
         <select class="kat-wahl" name="kategorie" aria-label="Kategorie">${[{ id: 'alle', name: 'Alle' }, ...daten.kategorien].map(c => `<option value="${c.id}" ${c.id === vorgabe ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
         <textarea name="frage" class="vorn" rows="1" required placeholder="Frage …" aria-label="Frage oder Begriff (obere Hälfte)">${esc(k?.frage ?? '')}</textarea>
       </div>
       <div class="unten">
-        <textarea name="antwort" class="hinten" rows="5" required placeholder="Antwort …" aria-label="Antwort oder Erklärung (untere Hälfte)">${esc(k?.antwort ?? '')}</textarea>
+        ${antwortFlaeche(bilder, `<div class="hinten" role="textbox" aria-multiline="true" aria-label="Antwort oder Erklärung (untere Hälfte)" data-platzhalter="Antwort …" data-feld="antwort" data-antwort-text>${esc(k?.antwort ?? '')}</div>`, { bearbeiten: true })}
+        ${bildLeisteHtml()}
       </div>
     </div>`,
   fd => {
-    const frage = fd.get('frage').trim(), antwort = fd.get('antwort').trim();
+    const frage = fd.get('frage').trim(), antwort = $('#dlg [data-feld="antwort"]').innerText.trim();
     if (!frage || !antwort) return hinweis('Frage und Antwort dürfen nicht leer sein');
-    if (k) Object.assign(k, { kategorieId: fd.get('kategorie'), frage, antwort });
-    else daten.karten.push({ id: uid(), kategorieId: fd.get('kategorie'), frage, antwort, stand: 'neu' });
+    if (k) Object.assign(k, { kategorieId: fd.get('kategorie'), frage, antwort, bilder });
+    else daten.karten.push({ id: uid(), kategorieId: fd.get('kategorie'), frage, antwort, stand: 'neu', bilder });
     sichern(); zeichne(); hinweis('Gespeichert');
   });
 
@@ -438,6 +454,7 @@ function karteDialog(k) {
     karteEl.style.setProperty('--papier', c.papier);
     karteEl.style.setProperty('--streifen', c.streifen);
   });
+  bindeBildEditor({ flaeche: d.querySelector('.antwort-flaeche'), bilder, meldung: hinweis });
   d.querySelector('.vorn').focus();
 }
 
@@ -539,9 +556,8 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   if (!e.target.closest?.('#schreibkarte')) return;
-  if (e.target.name === 'frage') zustand.entwurf.frage = e.target.value;
-  if (e.target.name === 'antwort') zustand.entwurf.antwort = e.target.value;
-  wachsen(e.target);
+  if (e.target.name === 'frage') { zustand.entwurf.frage = e.target.value; wachsen(e.target); }
+  if (e.target.dataset.feld === 'antwort') zustand.entwurf.antwort = e.target.innerText;
 });
 
 document.addEventListener('change', e => {

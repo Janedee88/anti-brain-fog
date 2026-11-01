@@ -10,6 +10,8 @@ import { erzeugeZahlenMerken } from '../../zahlen-merken/ui/zahlen-merken-spiel.
 import { erzeugeBlitzErkennen } from '../../blitz-erkennen/ui/blitz-spiel.js';
 import { erzeugeSchach } from '../../schach-lernen/ui/schach-spiel.js';
 import { erzeugeVerlauf } from '../../verlauf/ui/verlauf-ansicht.js';
+import { berechneKlarheit } from '../../verlauf/domain/klarheit.js';
+import { zeichneLandschaft } from './landschaft.js';
 
 // Das Menü von Anti Brain Fog. Startseite: vier Etappen (Wiese, Waldpfad, Bergkamm, Gipfel). Eine Etappe zeigt alle Spiele
 // dieser Stufe. Spiele mit eigenem Menü (Schach lernen) stehen darunter. Die Spiele selbst liegen in eigenen Domänen.
@@ -25,7 +27,15 @@ const FARBEN = { leicht: ['#d3f0e1', '#9bd9b9'], mittel: ['#cfe7f8', '#96c9ee'],
 const farbe = schluessel => `--chip:${FARBEN[schluessel][0]};--streifen:${FARBEN[schluessel][1]}`;
 
 const ansicht = document.querySelector('#ansicht');
-const zustand = { spiel: null, stufe: null, lauf: null, runden: 0 };
+const zustand = { spiel: null, stufe: null, lauf: null, runden: 0, sicht: 0 };
+
+// Nebelige Silhouetten im Hintergrund: Mit jeder Runde heute wird die Sicht klarer
+const landschaft = zeichneLandschaft();
+function aktualisiereSicht() {
+  zustand.sicht = berechneKlarheit(ergebnisse.alle());
+  landschaft.setzeKlarheit(zustand.sicht);
+}
+const sichtZeile = () => `<p class="sicht"><span class="sicht-balken"><i style="width:${Math.round(zustand.sicht * 100)}%"></i></span>Sicht heute ${Math.round(zustand.sicht * 100)} % · jede Runde lichtet den Nebel</p>`;
 
 function haltAn() {
   zustand.lauf?.stoppe?.();
@@ -49,6 +59,7 @@ function zeigeFront() {
   zustand.stufe = null;
   ansicht.innerHTML = `
     <p class="einleitung">Wohin soll die Reise gehen? Jede Etappe bringt ${etappenSpiele.length} Spiele für einen klaren Kopf.</p>
+    ${sichtZeile()}
     <div class="etappen">${Stufe.ALLE.map(s => `
       <button class="etappe" data-aktion="etappe" data-stufe="${s.schluessel}" style="${farbe(s.schluessel)}">
         <span class="etappe-bild">${stufenBild(s.schluessel)}</span>
@@ -109,7 +120,7 @@ function zeigeMenue(spiel) {
 
 /* ---------- 3. Runde ---------- */
 // Nach jeder dritten Runde leuchtet ein Zitat am Rand auf
-const nav = { beendet() { if (++zustand.runden % 3 === 0) setTimeout(zwischendurch, 900); } };
+const nav = { beendet() { aktualisiereSicht(); if (++zustand.runden % 3 === 0) setTimeout(zwischendurch, 900); } };
 
 function starte(spiel, stufe) {
   haltAn();
@@ -169,4 +180,5 @@ document.addEventListener('keydown', e => {
 });
 
 bindeInfo();
+aktualisiereSicht();
 zeigeFront();

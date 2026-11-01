@@ -36,6 +36,10 @@ try {
   pruefe('Schach lernen und Verlauf stehen unter den Etappen', !!$('[data-aktion=menue]') && !!$('[data-aktion=verlauf]'));
   pruefe('Kleiner Hack als leise Zeile', !!$('.hack') && $('.hack').textContent.length > 10);
   const hackAlt = $('.hack').textContent; klick('.hack'); pruefe('Antippen zeigt den nächsten Hack', $('.hack').textContent !== hackAlt);
+  pruefe('Nebel-Landschaft mit vier Ebenen und Sonne', $$('.landschaft svg.ebene').length === 4 && !!$('.landschaft .sonne'));
+  const sicht0 = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--klarheit'));
+  pruefe('Zu Beginn des Tages liegt Nebel (Klarheit 0,12) und die Sicht steht auf der Startseite', sicht0 === 0.12 && $('.sicht')?.textContent.includes('12 %'), sicht0 + ' / ' + $('.sicht')?.textContent);
+  await bild(prefix + 'A0-nebel');
   await bild(prefix + 'A1-front');
 
   // Pfeiltasten: erste Taste springt in die Etappen
@@ -65,6 +69,7 @@ try {
   pruefe('Kopfrechnen: Ergebnis gespeichert (1 Fehler, 5 s Strafe)', e?.spiel === 'kopfrechnen' && e.fehler === 1 && e.strafMs === 5000 && e.gesamtMs === e.dauerMs + 5000 && e.stufe === 'leicht', JSON.stringify(e));
   pruefe('Kopfrechnen: Ergebnis-Seite mit Bewertung, Info und drei Knöpfen', !!$('.ergebnis .bewertung') && !!$('.info-spur') && $$('.row-knoepfe .btn').length === 3);
   await bild(prefix + 'B2-ergebnis');
+  pruefe('Nach der ersten Runde ist die Sicht klarer', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--klarheit')) > sicht0, getComputedStyle(document.documentElement).getPropertyValue('--klarheit'));
   klick('[data-aktion=spiele]'); await warte(300);
 
   // --- Farbwörter
@@ -179,6 +184,10 @@ try {
   pruefe('Verlauf: Zahlen merken zeigt „3 Ziffern“', $('.v-wert')?.textContent.includes('3 Ziffern'), $('.v-wert')?.textContent);
   klick('[data-aktion=spiele]'); await warte(300);
   pruefe('Zurück zur Startseite', $$('.etappe').length === 4);
+  const sichtEnde = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--klarheit'));
+  pruefe('Nach fünf Runden ist die Sicht deutlich klarer (mindestens 0,7)', sichtEnde >= 0.7, sichtEnde);
+  await warte(3000);
+  await bild(prefix + 'A9-klar');
   await warte(3500);
   pruefe('Zitat oder Hack am Rand', !!$('.zitat-rand')?.dataset.ort && $('.zitat-rand').textContent.length > 5, $('.zitat-rand')?.textContent);
 } catch (fehler) {

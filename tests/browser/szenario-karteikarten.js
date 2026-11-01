@@ -28,7 +28,7 @@ try {
   // --- Drei Karten direkt in der offenen Schreibkarte schreiben
   for (const [f, a] of [['Regelenergie', 'Gleicht Abweichungen im Netz aus.'], ['Redispatch', 'Eingriff in die Fahrweise von Kraftwerken.'], ['Bilanzkreis', 'Virtuelles Energiemengenkonto.']]) {
     tippe($('#schreibkarte textarea[name=frage]'), f);
-    tippe($('#schreibkarte textarea[name=antwort]'), a);
+    const antwortFeld = $('#schreibkarte [data-feld=antwort]'); antwortFeld.innerText = a; antwortFeld.dispatchEvent(new Event('input', { bubbles: true }));
     $('#schreibkarte').requestSubmit(); await warte(250);
   }
   const d1 = daten();
@@ -41,11 +41,11 @@ try {
   klick('[data-aktion=ziehen]'); await warte(1200);
   pruefe('Karte offen', !!$('#karte'));
   pruefe('Kategorien-Leiste ausgeblendet, solange die Karte offen ist', $('#leiste').hidden === true);
-  pruefe('Antwort ist anfangs unsichtbar', getComputedStyle($('#karte .antwort')).opacity === '0');
+  pruefe('Antwort ist anfangs unsichtbar', getComputedStyle($('#karte .antwort-flaeche')).opacity === '0');
   pruefe('Keine Bewertungsknöpfe vor dem Aufdecken', $$('.aktion button').length === 0);
   await bild(prefix + '2-karte-zu');
   klick('#karte'); await warte(900);
-  pruefe('Antwort nach dem Antippen sichtbar', getComputedStyle($('#karte .antwort')).opacity === '1');
+  pruefe('Antwort nach dem Antippen sichtbar', getComputedStyle($('#karte .antwort-flaeche')).opacity === '1');
   pruefe('Drei Knöpfe (Wiederholen, Hin und wieder, Got it)', $$('.aktion button').length === 3 && $('.b-ok').textContent.includes('Got it'));
   pruefe('Keine Random- oder Training-Knöpfe unter der offenen Karte', !$('#buehne [data-aktion=ziehen]') && !$('#buehne [data-aktion=training]'));
   await bild(prefix + '3-karte-offen');

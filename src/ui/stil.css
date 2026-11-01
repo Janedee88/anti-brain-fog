@@ -159,8 +159,8 @@ a.btn { display: inline-block; color: var(--ink); text-decoration: none; }
 .indexkarte.lern:focus-visible .oben, .indexkarte.lern:focus-visible .unten { outline: 3px solid var(--streifen); outline-offset: 2px; }
 .indexkarte.lern .oben { display: flex; align-items: center; justify-content: center; min-height: 150px; padding: 40px 28px 22px 52px; text-align: center; }
 .indexkarte.lern .unten { display: flex; align-items: center; justify-content: center; min-height: 210px; padding: 26px 28px 52px 52px; text-align: center; }
-.indexkarte.lern .antwort { opacity: 0; transform: translateY(-8px); transition: opacity .5s ease, transform .5s ease; }
-.indexkarte.lern.aufgedeckt .antwort { opacity: 1; transform: none; }
+.indexkarte.lern .antwort-flaeche { opacity: 0; transform: translateY(-8px); transition: opacity .5s ease, transform .5s ease; }
+.indexkarte.lern.aufgedeckt .antwort-flaeche { opacity: 1; transform: none; }
 .pfeil { position: absolute; left: 50%; top: 50%; margin: -14px 0 0 -14px; color: rgba(60, 80, 110, .32); animation: wippen 1.8s ease-in-out infinite; transition: opacity .3s; }
 .indexkarte.lern.aufgedeckt .pfeil { opacity: 0; }
 @keyframes wippen { 50% { transform: translateY(6px); } }
@@ -298,3 +298,37 @@ button, .indexkarte.lern, .mini-karte { touch-action: manipulation; }
   .werkzeuge button { width: 40px; height: 40px; font-size: 1rem; }
   .mini .werkzeuge button { width: 34px; height: 34px; font-size: .85rem; }
 }
+
+/* ---------- Bilder und Sticker auf der unteren Kartenhälfte ---------- */
+.indexkarte.lern .unten { overflow: hidden; }
+.antwort-flaeche { position: relative; display: flow-root; width: 100%; }
+/* Die Ebene ist so hoch wie breit, so beziehen sich Prozentwerte für links und oben beide auf die Breite */
+.bilderschicht { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1 / 1; pointer-events: none; }
+.bild { position: relative; pointer-events: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+.bearbeiten .bild { pointer-events: auto; cursor: grab; }
+.bild-inhalt { display: block; width: 100%; }
+.bild-inhalt img, .bild-inhalt svg { display: block; width: 100%; height: auto; }
+.bild-inhalt img { border-radius: 8px; box-shadow: 0 6px 14px -8px rgba(40, 55, 80, .6); pointer-events: none; }
+.bild.ueber { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--b) * 100%); transform: translate(-50%, -50%) rotate(var(--d)); z-index: 2; }
+.bild.umfluss { width: calc(var(--b) * 100%); margin: max(0%, calc((var(--y) - var(--h) / 2) * 100%)) 0 8px; transform: rotate(var(--d)); }
+.bild.umfluss.links { float: left; margin-right: 14px; }
+.bild.umfluss.rechts { float: right; margin-left: 14px; }
+.bild.gewaehlt { z-index: 3; outline: 2px dashed #3a78d8; outline-offset: 3px; }
+.griff { position: absolute; width: 22px; height: 22px; background: #fff; border: 2px solid #3a78d8; border-radius: 50%; box-shadow: 0 2px 6px rgba(40, 55, 80, .35); touch-action: none; }
+.g-groesse { right: -13px; bottom: -13px; cursor: nwse-resize; }
+.g-drehen { left: 50%; top: -34px; margin-left: -11px; cursor: grab; }
+.g-drehen::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 12px; margin-left: -1px; background: #3a78d8; }
+@media (pointer: coarse) { .griff { width: 32px; height: 32px; } .g-groesse { right: -18px; bottom: -18px; } .g-drehen { top: -46px; margin-left: -16px; } }
+/* Die Antwort im Fenster und auf der Schreibkarte ist ein Textfeld, das Bilder umfließen können (ein Textarea kann das nicht) */
+.indexkarte div.hinten { display: block; width: calc(100% + 8px); margin-left: -8px; padding: 6px 8px; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; border-radius: 10px; color: var(--ink); font-family: var(--schrift); }
+.indexkarte div.hinten:focus { background: rgba(255, 255, 255, .4); }
+.indexkarte div.hinten:empty::before { content: attr(data-platzhalter); color: rgba(60, 80, 110, .35); }
+.bild-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.bild-auswahl { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.bild-auswahl[hidden], .sticker-feld[hidden] { display: none; }
+.bild-knopf { padding: 6px 11px; font: inherit; font-size: .8rem; color: var(--ink); background: rgba(255, 255, 255, .65); border: 1px solid rgba(60, 80, 110, .22); border-radius: 10px; cursor: pointer; }
+.bild-knopf.aktiv { background: #fff; border-color: #3a78d8; font-weight: 700; }
+.bild-knopf.warn { color: #a3475a; }
+.sticker-feld { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; width: 100%; }
+.sticker-knopf { padding: 4px; background: rgba(255, 255, 255, .7); border: 1px solid rgba(60, 80, 110, .18); border-radius: 10px; cursor: pointer; }
+.sticker-knopf svg { display: block; width: 100%; height: 34px; }

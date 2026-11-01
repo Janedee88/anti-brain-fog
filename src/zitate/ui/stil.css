@@ -1,0 +1,35 @@
+/* Zitate am Rand: leise, fließend ein- und ausgeblendet, jedes Mal an anderer Stelle */
+body { padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
+
+.zitat-rand {
+  --x: 0px; --y: 0px;
+  position: fixed; z-index: 30; width: max-content; max-width: min(380px, calc(100vw - 40px)); padding: 8px 14px; pointer-events: none;
+  background: rgba(255, 255, 255, .5); border-radius: 16px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font: italic 400 1rem / 1.5 var(--serif); color: var(--muted);
+  text-shadow: 0 0 10px rgba(255, 255, 255, .95), 0 0 3px rgba(255, 255, 255, .8);
+  opacity: 0; filter: blur(3px); transform: translate(var(--x), calc(var(--y) + 10px));
+  transition: opacity 1.2s ease, filter 1.2s ease, transform 1.2s ease, color 1.2s ease, font-size 1.2s ease, background-color 1.2s ease;
+}
+.zitat-rand.sichtbar { opacity: .92; filter: none; transform: translate(var(--x), var(--y)); }
+.zitat-rand[data-ort="unten-mitte"] { left: 50%; --x: -50%; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: min(560px, calc(100vw - 48px)); text-align: center; }
+.zitat-rand[data-ort="unten-links"] { left: 20px; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: left; }
+.zitat-rand[data-ort="unten-rechts"] { right: 20px; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: right; }
+.zitat-rand[data-ort="links-mitte"] { left: 28px; top: 50%; --y: -50%; max-width: 230px; text-align: left; }
+.zitat-rand[data-ort="rechts-mitte"] { right: 28px; top: 50%; --y: -50%; max-width: 230px; text-align: right; }
+
+/* Goldenes Anführungszeichen über dem Satz */
+.z-text { display: block; }
+.z-text::before { content: "„"; display: block; margin-bottom: 2px; color: #c18a00; font: 700 2rem / .7 var(--serif); font-style: normal; opacity: .65; }
+.z-text::after { content: "“"; }
+.z-autor { display: block; margin-top: 4px; font: 600 .66rem var(--sans); font-style: normal; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+
+.zitat-rand.hervorgehoben { padding: 12px 18px; color: var(--ink); font-size: 1.2rem; opacity: 1; background: rgba(255, 255, 255, .72); border-radius: 18px; }
+
+/* Hacks: leiser als Zitate, ohne goldene Anführungszeichen */
+.zitat-rand.tipp { font: 400 .88rem / 1.45 var(--sans); opacity: .78; }
+.zitat-rand.tipp .z-text::before, .zitat-rand.tipp .z-text::after { content: none; }
+.zitat-rand.tipp .z-autor { color: #a37400; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zitat-rand { filter: none; transform: translate(var(--x), var(--y)); }
+}

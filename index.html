@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e7eefa">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Karteikarten">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>Karteikarten</title>
+  <link rel="stylesheet" href="src/ui/stil.css">
+</head>
+<body>
+  <div class="himmel" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="rahmen">
+    <main class="app">
+      <header class="kopf">
+        <h1>Karteikarten</h1>
+        <div class="rechts">
+          <a class="btn klein spiele-link" href="anti-brain-fog.html">🧠 <span class="breit">Anti Brain Fog</span><span class="schmal">Spiele</span></a>
+          <button class="btn klein" data-aktion="neue-karte">＋ Neue Karte</button>
+          <button class="link" data-aktion="verwalten" id="btn-verwalten">Verwalten</button>
+        </div>
+      </header>
+
+      <section id="buehne" aria-live="polite"></section>
+      <section id="uebersicht" hidden></section>
+      <section id="verwaltung" hidden></section>
+      <section id="archiv" hidden></section>
+    </main>
+
+    <aside class="leiste" id="leiste" aria-label="Kategorien">
+      <button class="leiste-knopf" data-aktion="leiste" aria-expanded="true" aria-controls="kategorien" title="Kategorien ein- oder ausklappen">
+        <span class="pfeil-leiste" aria-hidden="true">›</span><span class="leiste-titel">Kategorien</span>
+      </button>
+      <nav class="leiste-liste" id="kategorien"></nav>
+    </aside>
+  </div>
+
+  <canvas id="feuerwerk" aria-hidden="true"></canvas>
+  <div class="hinweis" id="hinweis" role="status"></div>
+  <dialog id="dlg"></dialog>
+
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

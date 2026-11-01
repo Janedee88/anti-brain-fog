@@ -79,8 +79,9 @@ const feuerwerk = erzeugeFeuerwerk(document.getElementById('feuerwerk'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, z => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[z]));
 const kategorie = id => daten.kategorien.find(k => k.id === id);
-// „Alle“ ist selbst eine Kategorie: Karten können dort liegen, und die Ansicht zeigt zusätzlich alle anderen
-const kategorieName = id => (id === 'alle' ? 'Alle' : kategorie(id)?.name ?? '');
+// Die Kategorie mit der Kennung „alle“ heißt „Random“: Karten können dort liegen, und die Ansicht zeigt zusätzlich alle anderen
+const ALLE_NAME = 'Random';
+const kategorieName = id => (id === 'alle' ? ALLE_NAME : kategorie(id)?.name ?? '');
 const karte = id => daten.karten.find(k => k.id === id);
 const kartenIn = kid => daten.karten.filter(k => kid === 'alle' || k.kategorieId === kid);
 const farbeVon = kid => (kid === 'alle' ? ALLE_FARBE : FARBEN[kategorie(kid)?.farbe]) ?? FARBEN.himmel;
@@ -213,7 +214,7 @@ function zeichneLeiste() {
 
 function zeichneKategorien() {
   const eintraege = [
-    { id: 'alle', name: 'Alle', zeichen: 'A', anzahl: aktiveIn('alle').length, f: ALLE_FARBE, aktiv: !zustand.archiv && zustand.kategorieId === 'alle' },
+    { id: 'alle', name: ALLE_NAME, zeichen: 'R', anzahl: aktiveIn('alle').length, f: ALLE_FARBE, aktiv: !zustand.archiv && zustand.kategorieId === 'alle' },
     ...daten.kategorien.map(k => ({ id: k.id, name: k.name, zeichen: k.name.trim().charAt(0).toUpperCase() || '·', anzahl: aktiveIn(k.id).length, f: FARBEN[k.farbe] ?? FARBEN.himmel, aktiv: !zustand.archiv && zustand.kategorieId === k.id })),
     { id: 'neu', name: 'Kategorie', zeichen: '＋', f: ALLE_FARBE, neu: true },
     { id: 'archiv', name: 'Archiv', zeichen: '🗄️', anzahl: daten.karten.filter(archiviert).length, f: ARCHIV_FARBE, aktiv: zustand.archiv },
@@ -255,7 +256,7 @@ function schreibkarteHtml() {
   return `<form class="schreibkarte" id="schreibkarte" autocomplete="off">
     <div class="indexkarte" id="schreib-karte" style="--papier:${f.papier};--streifen:${f.streifen}">
       <div class="oben">
-        <select class="kat-wahl" name="kategorie" aria-label="Kategorie">${[{ id: 'alle', name: 'Alle' }, ...daten.kategorien].map(c => `<option value="${c.id}" ${c.id === e.kategorieId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <select class="kat-wahl" name="kategorie" aria-label="Kategorie">${[{ id: 'alle', name: ALLE_NAME }, ...daten.kategorien].map(c => `<option value="${c.id}" ${c.id === e.kategorieId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
         <textarea name="frage" class="vorn" rows="1" placeholder="Frage …" aria-label="Frage oder Begriff (obere Hälfte)">${esc(e.frage)}</textarea>
       </div>
       <div class="unten">
@@ -442,7 +443,7 @@ function karteDialog(k) {
   const bilder = structuredClone(k?.bilder ?? []);
   dialog(`<div class="indexkarte" id="indexkarte" style="--papier:${f.papier};--streifen:${f.streifen}">
       <div class="oben">
-        <select class="kat-wahl" name="kategorie" aria-label="Kategorie">${[{ id: 'alle', name: 'Alle' }, ...daten.kategorien].map(c => `<option value="${c.id}" ${c.id === vorgabe ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <select class="kat-wahl" name="kategorie" aria-label="Kategorie">${[{ id: 'alle', name: ALLE_NAME }, ...daten.kategorien].map(c => `<option value="${c.id}" ${c.id === vorgabe ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
         <textarea name="frage" class="vorn" rows="1" required placeholder="Frage …" aria-label="Frage oder Begriff (obere Hälfte)">${esc(k?.frage ?? '')}</textarea>
       </div>
       <div class="unten">
@@ -480,7 +481,7 @@ function karteDialog(k) {
 }
 
 function verschiebeDialog(k) {
-  const ziele = [{ id: 'alle', name: 'Alle' }, ...daten.kategorien].filter(c => c.id !== k.kategorieId);
+  const ziele = [{ id: 'alle', name: ALLE_NAME }, ...daten.kategorien].filter(c => c.id !== k.kategorieId);
   if (!ziele.length) return hinweis('Lege zuerst eine weitere Kategorie an');
   zustand.verschiebeKarte = k.id;
   const d = $('#dlg');
@@ -545,7 +546,7 @@ document.addEventListener('click', e => {
     case 'schliessen': schliessen(); break;
     case 'karte-verschieben': verschiebeDialog(karte(id)); break;
     case 'verschieben-nach': {
-      const k = karte(zustand.verschiebeKarte), ziel = id === 'alle' ? { name: 'Alle' } : kategorie(id);
+      const k = karte(zustand.verschiebeKarte), ziel = id === 'alle' ? { name: ALLE_NAME } : kategorie(id);
       $('#dlg').close();
       if (!k || !ziel) break;
       const warOffen = zustand.aktuell === k.id;

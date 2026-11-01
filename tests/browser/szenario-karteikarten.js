@@ -93,7 +93,8 @@ try {
   pruefe('Alles zurück im Stapel', daten().karten.every(k => k.stand === 'neu'), JSON.stringify(daten().karten.map(k => k.stand)));
 
   // --- Alle ansehen: kleine Karten und Werkzeuge
-  klick($$('.kat').find(k => k.textContent.startsWith('A') && k.textContent.includes('Alle'))); await warte(200);
+  pruefe('Kategorie heißt „Random“ statt „Alle“', !!$$('.kat').find(k => k.textContent.startsWith('R') && k.textContent.includes('Random')) && !$$('.kat').some(k => k.textContent.includes('Alle')));
+  klick($$('.kat').find(k => k.textContent.startsWith('R') && k.textContent.includes('Random'))); await warte(200);
   klick('[data-aktion=alle-ansehen]'); await warte(400);
   pruefe('Übersicht zeigt 3 kleine Karten', $$('#uebersicht .mini').length === 3, $$('#uebersicht .mini').length);
   pruefe('Kein zweiter „Neue Karte“-Knopf in der Übersicht', $$('#uebersicht [data-aktion=neue-karte]').length === 0);
@@ -105,9 +106,9 @@ try {
   $('#dlg form').requestSubmit($('#dlg button[value=ok]')); await warte(400);
   pruefe('Änderung gespeichert', daten().karten.some(k => k.frage === 'Geändert'));
   klick('#uebersicht [data-aktion=karte-verschieben]'); await warte(300);
-  pruefe('Verschieben-Fenster bietet „Alle“', !!$$('#dlg .ziel').find(z => z.textContent.trim() === 'Alle'));
-  klick($$('#dlg .ziel').find(z => z.textContent.trim() === 'Alle')); await warte(300);
-  pruefe('Karte nach „Alle“ verschoben', daten().karten.some(k => k.kategorieId === 'alle'), JSON.stringify(daten().karten.map(k => k.kategorieId)));
+  pruefe('Verschieben-Fenster bietet „Random“', !!$$('#dlg .ziel').find(z => z.textContent.trim() === 'Random'));
+  klick($$('#dlg .ziel').find(z => z.textContent.trim() === 'Random')); await warte(300);
+  pruefe('Karte nach „Random“ verschoben', daten().karten.some(k => k.kategorieId === 'alle'), JSON.stringify(daten().karten.map(k => k.kategorieId)));
   klick('#uebersicht [data-aktion=karte-loeschen]'); await warte(300);
   pruefe('Karte gelöscht', daten().karten.length === 2);
   klick('[data-aktion=uebersicht-schliessen]'); await warte(300);

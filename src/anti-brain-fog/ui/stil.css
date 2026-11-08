@@ -105,7 +105,7 @@
 .symbol-knopf { height: 64px; font-size: 1.9rem; color: var(--ink); background: #fff; border: 2px solid #d5dde8; border-radius: 16px; cursor: pointer; touch-action: manipulation; }
 .symbol-knopf.gewaehlt { background: #d3f0e1; border-color: #8fd3b0; }
 
-/* Nice to know: schmale Karten zum seitlichen Wischen, die nächste schaut schon heraus */
+/* Nice to know: eine Karte pro Seite zum seitlichen Wischen, von der nächsten ist nichts zu sehen */
 .info { margin-top: 26px; }
 .info-kopf { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 4px; }
 .info-titel { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
@@ -118,13 +118,10 @@
 .info-spur {
   display: flex; gap: 12px; margin: 0 -4px -14px; padding: 6px 4px 24px; overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scroll-padding-inline: 4px; scrollbar-width: none; outline: none;
-  /* Die nächste Karte läuft weich aus, statt an einer harten Kante abgeschnitten zu werden */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
 }
 .info-spur::-webkit-scrollbar { display: none; }
 .info-karte {
-  flex: 0 0 86%; display: flex; align-items: flex-start; gap: 14px; scroll-snap-align: start; min-height: 104px; padding: 16px 18px;
+  flex: 0 0 100%; display: flex; align-items: flex-start; gap: 14px; scroll-snap-align: start; min-height: 104px; padding: 16px 18px;
   border: 1px solid var(--kante); border-radius: 20px; box-shadow: 0 14px 26px -18px rgba(70, 90, 120, .45);
   /* helle Fläche mit einem Hauch Farbe, damit Text und Karte zusammenpassen */
   background: linear-gradient(rgba(255, 255, 255, .66), rgba(255, 255, 255, .66)), linear-gradient(150deg, var(--a), var(--b));

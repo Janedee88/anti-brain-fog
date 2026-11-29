@@ -295,9 +295,51 @@ dialog.figur-beispiel { padding: 0; background: rgb(var(--flaeche)); width: min(
 .fb-mehr summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: .9rem; padding: 4px 0; }
 .fb-mehr p, .fb-mehr li { line-height: 1.45; font-size: .92rem; }
 .fb-mehr ul { padding-left: 1.2em; margin: 6px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.fb-feld .figur.versteckt { opacity: 0; transition: none; }
+.fb-feld.fb-verboten::after { content: "✕"; position: absolute; color: rgba(212, 83, 63, .9); font: 700 clamp(.9rem, 4vw, 1.3rem) / 1 var(--sans); }
+.fb-feld.fb-schach, .feld.schach { background-image: radial-gradient(circle, rgba(212, 83, 63, .55) 0 38%, rgba(212, 83, 63, 0) 72%); }
+
+/* Schach: Pfeile über dem Brett (wer greift an, welcher Zug war gemeint) */
+.brett { position: relative; }
+.pfeil-ebene { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+.feld.figur-gewaehlt { box-shadow: inset 0 0 0 4px #3a78d8; background-color: #cfe0f7; }
+.feld.zug-feld.hell { background: #f3e3a6; }
+.feld.zug-feld.dunkel { background: #d9c879; }
+.feld.nein { animation: nein .3s; }
+@keyframes nein { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.am-zug { display: block; color: var(--muted); font-size: .85rem; margin-bottom: 2px; }
+.tipp-text.gut { color: var(--gut); }
+
+/* Schach: Antworten zum Wählen (Rochade, Matt oder Patt) und die Wahl der neuen Figur bei der Umwandlung */
+.schach-wahl:empty { display: none; }
+.schach-wahl { margin: 4px 0 2px; }
+.wahl-titel { margin: 0 0 6px; text-align: center; font-weight: 600; }
+.wahl-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wahl-knopf {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 12px; text-align: left; cursor: pointer;
+  font: inherit; font-weight: 600; font-size: .92rem; line-height: 1.25; color: var(--ink); background: var(--glas); border: 2px solid var(--rand); border-radius: 14px;
+}
+.wahl-knopf:disabled { cursor: default; opacity: .6; }
+.wahl-knopf.richtig { opacity: 1; background: var(--ok-hell); border-color: var(--ok-rand); }
+.wahl-knopf.falsch { opacity: 1; background: var(--falsch-hell); border-color: var(--falsch-rand); }
+.wahl-nr { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .75rem; color: var(--muted); border: 1px solid var(--rand); }
+.wahl-knoepfe.umwandlung { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.umwandlung .wahl-knopf { flex-direction: column; justify-content: center; gap: 2px; padding: 8px 4px; text-align: center; font-size: .8rem; }
+.wahl-zeichen { font: 400 1.8rem / 1 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
+
+/* Schach: Regeln zum Nachschlagen und die Lektionen vor einer neuen Stufe */
+.regel-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.regel-knopf {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--ink); background: var(--glas); border: 1px solid var(--kante); border-radius: 16px;
+}
+.regel-knopf b { font: 700 .98rem var(--serif); }
+.regel-knopf small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.karten-hinweis { margin: 14px 4px 0; padding: 12px 14px; font-size: .9rem; line-height: 1.45; background: var(--glas); border: 1px solid var(--kante); border-radius: 14px; }
+.wiederholung .laufbalken i { background: linear-gradient(90deg, var(--hin-rand), var(--hin-bg)); }
 
 /* Tastatur: sichtbarer Fokus */
-.grad:focus-visible, .farb-knopf:focus-visible, .symbol-knopf:focus-visible, .taste:focus-visible, .zettel-mini:focus-visible, .btn:focus-visible, .tipp-lampe:focus-visible, .beispiel-knopf:focus-visible, .figur-knopf:focus-visible, .fb-zu:focus-visible {
+.grad:focus-visible, .farb-knopf:focus-visible, .symbol-knopf:focus-visible, .taste:focus-visible, .zettel-mini:focus-visible, .btn:focus-visible, .tipp-lampe:focus-visible, .beispiel-knopf:focus-visible, .figur-knopf:focus-visible, .fb-zu:focus-visible, .wahl-knopf:focus-visible, .regel-knopf:focus-visible {
   outline: 3px solid #3a78d8; outline-offset: 2px;
 }
 .feld.cursor { box-shadow: inset 0 0 0 4px #3a78d8; }

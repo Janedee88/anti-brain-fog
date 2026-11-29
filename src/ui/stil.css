@@ -178,6 +178,11 @@ a.btn { display: inline-block; color: var(--ink); text-decoration: none; }
 .indexkarte.lern.ein { animation: ein .5s cubic-bezier(.2, .8, .2, 1); }
 .indexkarte.lern:focus-visible .oben, .indexkarte.lern:focus-visible .unten { outline: 3px solid var(--streifen); outline-offset: 2px; }
 .indexkarte.lern .oben { display: flex; align-items: center; justify-content: center; min-height: 150px; padding: 40px 28px 22px 52px; text-align: center; }
+.indexkarte.lern .oben.mit-brett { flex-direction: column; gap: 4px; }
+.oben.mit-brett .frage { font-size: clamp(1.05rem, 3.6vw, 1.3rem); }
+/* Schach-Karten: das Brett vorn (Aufgabe) und hinten (Lösung) */
+.karte-brett { width: min(100%, 250px); margin: 12px auto 4px; }
+.karte-brett svg { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .4); }
 .indexkarte.lern .unten { display: flex; align-items: center; justify-content: center; min-height: 210px; padding: 26px 28px 52px 52px; text-align: center; overflow: hidden; }
 .indexkarte.lern .antwort-flaeche { opacity: 0; transform: translateY(-8px); transition: opacity .5s ease, transform .5s ease; }
 .indexkarte.lern.aufgedeckt .antwort-flaeche { opacity: 1; transform: none; }

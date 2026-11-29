@@ -2,6 +2,7 @@ import { erzeugeFeuerwerk } from './feuerwerk.js';
 import { zwischendurch } from '../zitate/ui/zitat-anzeige.js';
 import { antwortFlaeche, bildLeisteHtml } from '../karten-bilder/ui/bild-anzeige.js';
 import { bindeBildEditor } from '../karten-bilder/ui/bild-editor.js';
+import { brettSvg } from '../schach-lernen/ui/brett-bild.js';
 
 /* ---------- Pastellfarben der Kategorien ---------- */
 const FARBEN = {
@@ -198,6 +199,18 @@ function schliessen() {
 }
 
 /* ---------- Zeichnen ---------- */
+// Karten aus Schach-Fehlern (Anti Brain Fog) tragen eine Stellung: vorn die Aufgabe, hinten die Lösung auf dem Brett
+function schachBrett(k, seite) {
+  const s = k.schach;
+  if (!s) return '';
+  if (seite === 'frage') {
+    const markiert = { ...(s.start ? { [s.start]: 'start' } : {}), ...(s.imSchach ? { [s.imSchach]: 'schach' } : {}) };
+    return `<div class="karte-brett">${brettSvg(s.fen, { markiert, pfeile: s.letzterZug ? [[...s.letzterZug, 'blau']] : [] })}</div>`;
+  }
+  const markiert = Object.fromEntries((s.loesungFelder ?? []).map(f => [f, 'ziel']));
+  return `<div class="karte-brett">${brettSvg(s.fenDanach ?? s.fen, { markiert, pfeile: s.pfeile ?? [] })}</div>`;
+}
+
 function zeichne() {
   zeichneLeiste();
   zeichneKategorien();
@@ -335,8 +348,8 @@ function zeichneBuehneInhalt() {
     <div class="kartenkopf"><button class="link" data-aktion="schliessen">‹ Zurück zum Kasten</button>${t ? `<span>Training · noch ${t.queue.length + 1}</span>` : ''}</div>
     <div class="szene" style="--papier:${f.papier};--streifen:${f.streifen}">
       <div class="indexkarte lern ${zustand.umgedreht ? 'aufgedeckt' : ''} ${zustand.neueKarte ? 'ein' : ''}" id="karte" data-aktion="umdrehen" tabindex="0" role="button" aria-expanded="${zustand.umgedreht}" aria-label="Antwort aufdecken">
-        <div class="oben"><div class="frage">${esc(k.frage)}</div></div>
-        <div class="unten">${antwortFlaeche(k.bilder ?? [], `<div class="antwort" data-antwort-text>${esc(k.antwort)}</div>`)}
+        <div class="oben ${k.schach ? 'mit-brett' : ''}"><div class="frage">${esc(k.frage)}</div>${schachBrett(k, 'frage')}</div>
+        <div class="unten">${antwortFlaeche(k.bilder ?? [], `${schachBrett(k, 'antwort')}<div class="antwort" data-antwort-text>${esc(k.antwort)}</div>`)}
           <svg class="pfeil" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       </div>
       <div class="werkzeuge">
@@ -606,6 +619,15 @@ document.addEventListener('keydown', e => {
   else if (zustand.umgedreht && e.key === '3') bewerten('verstanden');
   else if (e.key === 'r' && !zustand.training && !zustand.archiv) zufallsKarte();
   else if (e.key === 'Escape' && zustand.aktuell) schliessen();
+});
+
+// Neue Karten aus einem anderen Tab (zum Beispiel Schach-Fehler aus Anti Brain Fog) sofort übernehmen
+window.addEventListener('storage', e => {
+  if (e.key !== SCHLUESSEL || e.newValue === null) return;
+  const neu = laden();
+  daten.kategorien = neu.kategorien;
+  daten.karten = neu.karten;
+  zeichne();
 });
 
 sichern();

@@ -1,95 +1,110 @@
 import { nachGroesseremWert } from '../../shared/training/bewertung.js';
-import { Figur } from './figur.js';
-import { feldName, zuege } from './zuege.js';
+import * as A from './aufgaben.js';
+import { bewerte } from './erklaerung.js';
 
 export const SPIEL = 'schach-lernen';
 export const ANZAHL = 8;
+export const REGELWERK = 2; // Ergebnisse ab den neuen Stufen. Ältere Runden der Stufen 2 bis 4 zählen zu Stufe 1 (siehe Ergebnis-Speicher).
+const MAX_WIEDERHOLUNGEN = 3;
 
-// figuren: welche Figuren geübt werden. hindernisse: [min, max] andere Figuren auf dem Brett.
-// dichte: für einzelne Figuren eine andere Anzahl, die Dame braucht viele Figuren im Weg, sonst sind es über 20 Zielfelder.
-// grenzen: richtige Aufgaben für „klare Sicht“ und „Dunst“.
+const FIGUREN = ['turm', 'laeufer', 'dame', 'koenig', 'springer', 'bauer'];
+
+// Die vier Stufen. Jede mischt eine Aufgabe einer früheren Stufe unter, damit Gelerntes frisch bleibt.
+// plan(zufall) liefert die acht Aufgaben in der Reihenfolge der Runde: erst leichter, dann schwerer.
 export const KONFIG = {
-  leicht: { figuren: ['turm', 'laeufer'], hindernisse: [0, 0], grenzen: [7, 5], beschreibung: 'Turm und Läufer auf leerem Brett' },
-  mittel: { figuren: ['koenig', 'springer'], hindernisse: [0, 0], grenzen: [7, 5], beschreibung: 'König und Springer auf leerem Brett' },
-  schwer: { figuren: ['bauer', 'dame'], hindernisse: [1, 3], dichte: { dame: [7, 10] }, grenzen: [6, 4], beschreibung: 'Bauer und Dame, mit Figuren im Weg' },
-  profi: { figuren: ['turm', 'laeufer', 'dame', 'springer', 'koenig', 'bauer'], hindernisse: [3, 6], dichte: { dame: [7, 10] }, grenzen: [5, 3], beschreibung: 'Alle Figuren, Schlagen und Blockieren' }
+  leicht: {
+    titel: 'Bewegen', beschreibung: 'Wie ziehen die Figuren? Alle sechs, vom leeren Brett bis zum Gedränge',
+    lektionen: [], grenzen: [7, 5],
+    plan: zufall => {
+      const extra = [0, 1].map(() => FIGUREN[Math.floor(zufall() * FIGUREN.length)]);
+      const figuren = mischen([...FIGUREN, ...extra], zufall);
+      // Die Dame erst ab Aufgabe 4: Auf dem leeren Brett hat sie zu viele Felder
+      figuren.forEach((f, i) => { if (f === 'dame' && i < 3) { const j = 3 + Math.floor(zufall() * 5); [figuren[i], figuren[j]] = [figuren[j], figuren[i]]; } });
+      return figuren.map((f, k) => () => A.bewegen(f, k < 3 ? 0 : k < 6 ? 1 : 2, zufall));
+    }
+  },
+  mittel: {
+    titel: 'Schach!', beschreibung: 'Schach erkennen, den König retten, gefesselte Figuren',
+    lektionen: ['schach', 'flucht', 'fesselung'], grenzen: [7, 5],
+    plan: zufall => [
+      A.schachgeberFinden, A.koenigsflucht, A.koenigRetten, z => A.bewegen(FIGUREN[Math.floor(z() * 6)], 2, z),
+      A.schachgeberFinden, A.fesselungFinden, A.koenigsflucht, A.koenigRetten
+    ].map(f => () => f(zufall))
+  },
+  schwer: {
+    titel: 'Sonderzüge und Spielende', beschreibung: 'Rochade, en passant, Umwandlung, Matt oder Patt?',
+    lektionen: ['rochade', 'enpassant', 'umwandlung', 'spielende'], grenzen: [7, 5],
+    plan: zufall => [
+      A.rochadeFrage, A.stellungsStatus, A.enPassantAufgabe, A.rochadeFrage,
+      A.stellungsStatus, A.umwandlungAufgabe, A.koenigRetten, A.stellungsStatus
+    ].map(f => () => f(zufall))
+  },
+  profi: {
+    titel: 'Matt setzen', beschreibung: 'Matt in einem Zug und hängende Figuren finden',
+    lektionen: ['matt1', 'haengt'], grenzen: [6, 4],
+    plan: zufall => [
+      A.mattInEins, z => A.haengtAufgabe(z, 'weiss'), A.mattInEins, z => A.haengtAufgabe(z, 'schwarz'),
+      A.stellungsStatus, A.mattInEins, z => A.haengtAufgabe(z, 'weiss'), A.mattInEins
+    ].map(f => () => f(zufall))
+  }
 };
 
-const zahl = (von, bis, zufall) => von + Math.floor(zufall() * (bis - von + 1));
-const mischen = (liste, zufall) => {
+function mischen(liste, zufall) {
   const a = [...liste];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(zufall() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
-};
-
-// Eine Aufgabe: Figur auf einem Feld, dazu ein paar andere Figuren. Gesucht sind alle Felder, auf die sie ziehen darf.
-function neueAufgabe(figur, konfig, zufall) {
-  for (let versuch = 0; versuch < 300; versuch++) {
-    const spalte = zahl(0, 7, zufall);
-    const reihe = figur === 'bauer' ? zahl(1, 5, zufall) : zahl(0, 7, zufall);
-    const von = feldName(spalte, reihe);
-    const brett = new Map();
-    const [minimum, maximum] = konfig.dichte?.[figur] ?? konfig.hindernisse;
-    const anzahl = zahl(minimum, maximum, zufall);
-    for (let i = 0; i < anzahl; i++) {
-      const s = zahl(0, 7, zufall), r = zahl(0, 7, zufall), name = feldName(s, r);
-      if (name === von || brett.has(name)) continue;
-      const art = r >= 1 && r <= 6 ? ['bauer', 'springer', 'laeufer', 'turm'][zahl(0, 3, zufall)] : ['springer', 'laeufer', 'turm'][zahl(0, 2, zufall)];
-      brett.set(name, { figur: art, farbe: zufall() < 0.5 ? 'weiss' : 'schwarz' });
-    }
-    // Beim Bauern lohnt sich ein gegnerischer Stein schräg vorn, damit das Schlagen vorkommt
-    if (figur === 'bauer' && anzahl > 0) {
-      const s = spalte + (zufall() < 0.5 ? -1 : 1);
-      if (s >= 0 && s < 8) brett.set(feldName(s, reihe + 1), { figur: 'springer', farbe: 'schwarz' });
-    }
-    const ziele = zuege(figur, von, brett);
-    if (ziele.length >= (figur === 'bauer' ? 1 : 2) && ziele.length <= (figur === 'dame' ? 16 : 14)) return { figur, von, brett, ziele };
-  }
-  return { figur: 'turm', von: 'd4', brett: new Map(), ziele: zuege('turm', 'd4', new Map()) };
 }
 
-// Aggregate Root: eine Übungsrunde mit 8 Aufgaben. Man tippt alle erlaubten Zielfelder an.
+// Aggregate Root: eine Übungsrunde mit 8 Aufgaben. Falsch gelöste kommen am Ende noch einmal (zählen aber nicht mehr).
 export class Uebungsrunde {
   #aufgaben;
+  #wiederholung = [];
   #index = 0;
   #richtig = 0;
+  #fehler = [];
 
   constructor({ stufe, zufall = Math.random }) {
     this.stufe = stufe;
     this.konfig = KONFIG[stufe.schluessel];
-    const reihenfolge = mischen(Array.from({ length: ANZAHL }, (_, i) => this.konfig.figuren[i % this.konfig.figuren.length]), zufall);
-    this.#aufgaben = reihenfolge.map(figur => neueAufgabe(figur, this.konfig, zufall));
+    this.#aufgaben = this.konfig.plan(zufall).map(baue => baue());
   }
 
-  get anzahl() { return this.#aufgaben.length; }
-  get nummer() { return Math.min(this.#index + 1, this.anzahl); }
-  get erledigt() { return this.#index; }
-  get fertig() { return this.#index >= this.anzahl; }
+  get anzahl() { return ANZAHL; }
+  get inWiederholung() { return this.#index >= ANZAHL; }
+  get nummer() { return this.inWiederholung ? this.#index - ANZAHL + 1 : this.#index + 1; }
+  get wiederholungen() { return this.#wiederholung.length; }
+  get erledigt() { return Math.min(this.#index, ANZAHL); }
+  get fertig() { return this.#index >= ANZAHL + this.#wiederholung.length; }
+  /** Die beim ersten Versuch falsch gelösten Aufgaben, zum Beispiel für Karteikarten. */
+  get fehler() { return [...this.#fehler]; }
 
   get aktuell() {
     if (this.fertig) return null;
-    const a = this.#aufgaben[this.#index];
-    return { figur: Figur.von(a.figur), von: a.von, brett: new Map(a.brett) };
+    return this.inWiederholung ? this.#wiederholung[this.#index - ANZAHL] : this.#aufgaben[this.#index];
   }
 
-  /** `felder` sind die angetippten Feldnamen. Richtig ist die Aufgabe nur, wenn alle erlaubten Felder und keine anderen gewählt wurden. */
-  antworten(felder) {
+  /** Prüft die Antwort der aktuellen Aufgabe und erklärt sie (siehe erklaerung.js). */
+  antworten(antwort) {
     if (this.fertig) throw new Error('Die Runde ist schon vorbei');
-    const ziele = this.#aufgaben[this.#index].ziele;
-    const fehlende = ziele.filter(f => !felder.includes(f));
-    const falsche = felder.filter(f => !ziele.includes(f));
-    const richtig = !fehlende.length && !falsche.length;
-    if (richtig) this.#richtig++;
+    const aufgabe = this.aktuell;
+    const ergebnis = bewerte(aufgabe, antwort);
+    if (!this.inWiederholung) {
+      if (ergebnis.richtig) this.#richtig++;
+      else {
+        this.#fehler.push({ aufgabe, ergebnis });
+        if (this.#wiederholung.length < MAX_WIEDERHOLUNGEN) this.#wiederholung.push(aufgabe);
+      }
+    }
     this.#index++;
-    return { richtig, ziele, fehlende, falsche };
+    return ergebnis;
   }
 
-  /** Je mehr richtige Aufgaben, desto besser. */
+  /** Je mehr richtige Aufgaben beim ersten Versuch, desto besser. */
   ergebnis() {
     if (!this.fertig) throw new Error('Die Runde ist noch nicht vorbei');
     return {
-      spiel: SPIEL, stufe: this.stufe.schluessel, wert: this.#richtig, kleinerIstBesser: false,
-      treffer: this.#richtig, anzahl: this.anzahl, fehler: this.anzahl - this.#richtig,
+      spiel: SPIEL, stufe: this.stufe.schluessel, wert: this.#richtig, kleinerIstBesser: false, regelwerk: REGELWERK,
+      treffer: this.#richtig, anzahl: ANZAHL, fehler: ANZAHL - this.#richtig,
       bewertung: nachGroesseremWert(this.#richtig, this.konfig.grenzen), zeitpunkt: Date.now()
     };
   }

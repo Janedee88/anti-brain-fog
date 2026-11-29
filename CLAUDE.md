@@ -39,7 +39,13 @@ Regeln:
 
 ## Aktuelle Kontexte
 
-- `kopfrechnen`, `farbwoerter`, `zahlen-merken`, `blitz-erkennen`, `kassensturz`, `schach-lernen`: je ein Spiel mit eigener Domäne (vier Stufen, Ergebnis, Info-Text). Kassensturz rechnet Geld in ganzen Cent und zeigt vor Stufe 1 ein Tipp-Fenster. Schach lernen hat pro Figur ein Beispiel-Fenster (`ui/figur-beispiel.js`, Stellungen in `domain/beispiele.js`), erreichbar unter den Stufen und in jeder Aufgabe; die Texte sind für Erwachsene ohne Schachkenntnis geschrieben.
+- `kopfrechnen`, `farbwoerter`, `zahlen-merken`, `blitz-erkennen`, `kassensturz`, `schach-lernen`: je ein Spiel mit eigener Domäne (vier Stufen, Ergebnis, Info-Text). Kassensturz rechnet Geld in ganzen Cent und zeigt vor Stufe 1 ein Tipp-Fenster.
+- `schach-lernen`: vier Stufen vom Ziehen bis zum Mattsetzen (Bewegen · Schach! · Sonderzüge und Spielende · Matt setzen), Texte für Erwachsene ohne Schachkenntnis.
+  - `domain/regeln.js`: die vollständigen Schachregeln (Schach, Fesselung, Rochade, en passant, Umwandlung, Matt, Patt), geprüft mit Perft. `domain/zuege.js` bleibt für Stufe 1 (eine Figur ohne Könige).
+  - `domain/aufgaben.js` erzeugt jede Aufgabe zufällig und rechnet die Lösung mit den Regeln aus; `domain/erklaerung.js` bewertet die Antwort und erklärt sie (Text und Pfeile).
+  - Eine Runde hat 8 Aufgaben, jede Stufe mischt eine der vorigen unter; Fehler kommen am Ende noch einmal (zählen nicht) und werden Karteikarten in der Kategorie „Schach“ (`infrastructure/karteikarten-ablage.js`, das Brett zeichnet `ui/brett-bild.js`).
+  - Erst sehen, dann tun: vor einer neuen Stufe stehen ihre Lektionen (`domain/lektionen.js`), in jeder Aufgabe „📖 Regel“ bzw. „▶ Beispiel“ (`ui/brett-film.js` spielt beide ab).
+  - Ergebnisse tragen `regelwerk: 2`. Ältere Runden der Stufen 2 bis 4 (damals nur Ziehen) zählt der Ergebnis-Speicher zu Stufe 1.
 - `anti-brain-fog`: nur die Oberfläche (Menü), die die Spiele zusammenstellt. Der Hintergrund ist eine Nebel-Landschaft, die mit der Tagesklarheit (`--klarheit`, berechnet in `verlauf/domain/klarheit.js`) klarer wird.
 - `tipps`: kleine Alltags-Hacks (Lernen, Schlaf, Fokus). Nur aufnehmen, was zur Forschung passt, sonst mit „kann“ formulieren.
 - `zitate`: Zitate am Seitenrand. Nur Zitate aufnehmen, deren Urheber sicher ist; unbelegte als „sinngemäß“ kennzeichnen.
@@ -49,4 +55,4 @@ Regeln:
 
 ## Tests
 
-Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Datensicherheit, Anti Brain Fog, Rekord.
+Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Datensicherheit (auf index.html); Anti Brain Fog, Rekord, Schach-Regeln (Perft und Aufgaben-Erzeuger), Schach-Stufen (auf anti-brain-fog.html).

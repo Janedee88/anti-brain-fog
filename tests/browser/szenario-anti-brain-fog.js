@@ -154,19 +154,23 @@ try {
   klick('[data-stufe=leicht]'); await warte(500);
   const { zuege } = await import('/src/schach-lernen/domain/zuege.js');
   const NAMEN = { 'Turm': 'turm', 'Läufer': 'laeufer', 'Dame': 'dame', 'König': 'koenig', 'Springer': 'springer', 'Bauer': 'bauer' };
-  for (let i = 1; i <= 8; i++) {
-    await bis(() => $('#nummer')?.textContent.includes(`Aufgabe ${i} von`), 'Schach ' + i);
+  // Liest das Brett und rechnet die Felder aus, auf die die Figur der Aufgabe ziehen darf
+  const bewegenLoesung = () => {
     const figur = NAMEN[$('#frage b').textContent];
     const von = $('.feld.start').dataset.feld;
     const brett = new Map();
-    $$('.feld').forEach(f => { const fig = f.querySelector('.figur'); if (fig && f.dataset.feld !== von) brett.set(f.dataset.feld, { figur: NAMEN[f.getAttribute('aria-label').split(' ')[1]], farbe: fig.classList.contains('weiss') ? 'weiss' : 'schwarz' }); });
-    const ziele = zuege(figur, von, brett);
+    $$('.feld').forEach(f => { const fig = f.querySelector('.figur'); if (fig && f.dataset.feld !== von) brett.set(f.dataset.feld, { figur: NAMEN[f.getAttribute('aria-label').split(' ').at(-1)], farbe: fig.classList.contains('weiss') ? 'weiss' : 'schwarz' }); });
+    return { figur, von, ziele: zuege(figur, von, brett) };
+  };
+  for (let i = 1; i <= 8; i++) {
+    await bis(() => $('#nummer')?.textContent.includes(`Aufgabe ${i} von`), 'Schach ' + i);
+    const { figur, von, ziele } = bewegenLoesung();
     if (i === 1) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await warte(100);
       pruefe('Schach: Pfeiltaste zeigt den Cursor', !!$('.feld.cursor'));
       klick('#lampe'); pruefe('Schach: Tipp-Knopf zeigt Text', $('#tipp').textContent.length > 10);
-      klick('#beispiel'); await warte(200);
-      pruefe('Schach: Beispiel-Knopf zeigt die Figur der Aufgabe', $('dialog.figur-beispiel')?.getAttribute('aria-label').includes($('#frage b').textContent));
+      klick('#regel'); await warte(200);
+      pruefe('Schach: Beispiel-Knopf zeigt die Figur der Aufgabe', $$('dialog').length === 1 && $('dialog.figur-beispiel')?.getAttribute('aria-label').includes($('#frage b').textContent));
       $('dialog.figur-beispiel').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       pruefe('Schach: Enter im Beispiel prüft die Aufgabe nicht', $('#weiter').dataset.aktion === 'pruefen');
       $('dialog.figur-beispiel').close(); await warte(100);
@@ -177,11 +181,19 @@ try {
     klick('#weiter'); await warte(250);
     if (i === 2) { pruefe('Schach: falsche Antwort wird markiert', !!$('.feld.falsch') && $('#tipp').classList.contains('falsch')); await bild(prefix + 'F2-schach-falsch'); }
     else pruefe('Schach ' + i + ': richtig erkannt (' + figur + ')', $('#tipp').textContent.includes('Richtig'), $('#tipp').textContent);
+    if (i === 8) pruefe('Schach: nach der letzten Aufgabe geht es zum Üben des Fehlers', $('#weiter').textContent.includes('Fehler'), $('#weiter').textContent);
     klick('#weiter'); await warte(200);
   }
+  await bis(() => $('#nummer')?.textContent.includes('Nochmal 1 von 1'), 'Wiederholung des Fehlers');
+  pruefe('Schach: der Fehler kommt am Ende noch einmal', true);
+  bewegenLoesung().ziele.forEach(z => klick(`[data-feld=${z}]`));
+  klick('#weiter'); await warte(200);
+  klick('#weiter');
   await bis(() => $('.ergebnis'), 'Ergebnis Schach');
   e = ergebnisse().at(-1);
-  pruefe('Schach: Ergebnis 7 von 8', e?.spiel === 'schach-lernen' && e.wert === 7 && e.anzahl === 8, JSON.stringify(e));
+  pruefe('Schach: Ergebnis 7 von 8 (die Wiederholung zählt nicht)', e?.spiel === 'schach-lernen' && e.wert === 7 && e.anzahl === 8, JSON.stringify(e));
+  const karten = JSON.parse(localStorage.getItem('karteikarten.entwurf') || '{}').karten ?? [];
+  pruefe('Schach: der Fehler ist jetzt eine Karteikarte', karten.some(k => k.schach && k.kategorieId === 'schach') && !!$('.karten-hinweis'), JSON.stringify(karten.map(k => k.frage)));
   klick('[data-aktion=spiele]'); await warte(300);
 
   // --- Kassensturz: Geld-Rechnung, Einkäufe und eine Runde mit einem bewussten Fehler

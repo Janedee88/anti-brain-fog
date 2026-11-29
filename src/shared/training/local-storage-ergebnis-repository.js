@@ -5,7 +5,9 @@ const MAXIMUM = 400;
 
 // Ältere Ergebnisse (reines Kopfrechnen) hatten keine Felder spiel/stufe/wert.
 // Gemischte Runden werden übernommen, Runden der entfernten Einzel-Rechenarten verworfen.
+// Schach lernen: Früher übten alle vier Stufen nur das Ziehen der Figuren. Diese Runden (ohne „regelwerk“) gehören jetzt zu Stufe 1.
 function vereinheitlichen(e) {
+  if (e.spiel === 'schach-lernen' && !e.regelwerk && e.stufe !== 'leicht') return { ...e, stufe: 'leicht', stufeVorher: e.stufe };
   if (e.spiel) return e;
   if ((e.rechenart ?? 'gemischt') !== 'gemischt') return null;
   return { ...e, spiel: 'kopfrechnen', stufe: e.schwierigkeit, wert: e.gesamtMs, kleinerIstBesser: true };

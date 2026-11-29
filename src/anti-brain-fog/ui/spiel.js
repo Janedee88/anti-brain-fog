@@ -188,7 +188,7 @@ document.addEventListener('click', e => {
 
 // Pfeiltasten: durch Listen, Antwortknöpfe und das Zahlenfeld gehen, Enter oder Leertaste wählt.
 // Links und rechts gehören den Info-Karten, solange welche zu sehen sind. Gruppen mit Spalten springen mit hoch und runter eine Zeile.
-const GRUPPEN = '.grad-liste, .figuren-raster, .zettel-raster, .farb-optionen, .symbol-optionen, .tastenfeld, .v-chips, .row-knoepfe';
+const GRUPPEN = '.grad-liste, .figuren-raster, .regel-liste, .wahl-knoepfe, .zettel-raster, .farb-optionen, .symbol-optionen, .tastenfeld, .v-chips, .row-knoepfe';
 
 function pfeilFokus(e) {
   if (!e.key.startsWith('Arrow') || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;

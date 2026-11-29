@@ -339,7 +339,7 @@ dialog.figur-beispiel { padding: 0; background: rgb(var(--flaeche)); width: min(
 .wiederholung .laufbalken i { background: linear-gradient(90deg, var(--hin-rand), var(--hin-bg)); }
 
 /* Tastatur: sichtbarer Fokus */
-.grad:focus-visible, .farb-knopf:focus-visible, .symbol-knopf:focus-visible, .taste:focus-visible, .zettel-mini:focus-visible, .btn:focus-visible, .tipp-lampe:focus-visible, .beispiel-knopf:focus-visible, .figur-knopf:focus-visible, .fb-zu:focus-visible, .wahl-knopf:focus-visible, .regel-knopf:focus-visible {
+.grad:focus-visible, .farb-knopf:focus-visible, .symbol-knopf:focus-visible, .taste:focus-visible, .zettel-mini:focus-visible, .btn:focus-visible, .tipp-lampe:focus-visible, .beispiel-knopf:focus-visible, .figur-knopf:focus-visible, .fb-zu:focus-visible, .wahl-knopf:focus-visible, .regel-knopf:focus-visible, .ff-knopf:focus-visible {
   outline: 3px solid #3a78d8; outline-offset: 2px;
 }
 .feld.cursor { box-shadow: inset 0 0 0 4px #3a78d8; }
@@ -385,3 +385,36 @@ dialog.figur-beispiel { padding: 0; background: rgb(var(--flaeche)); width: min(
   .info-karte:nth-child(5n + 4) { --a: #213f5c; --b: #1d3a55; }
   .info-karte:nth-child(5n + 5) { --a: #553a2c; --b: #4e3427; }
 }
+
+/* Rätsel des Tages: hebt sich als erste Kachel leicht golden ab, solange es offen ist */
+.grad.tagesraetsel.offen { border-color: var(--hin-rand); box-shadow: 0 0 0 1px var(--hin-rand), 0 10px 22px -14px rgba(var(--schatten), .5); }
+.grad.tagesraetsel .grad-zeichen { font: 400 2rem / 1 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
+.raetsel-serie { display: block; margin-top: 6px; font-style: normal; font-size: .9rem; color: var(--gold-text); }
+
+/* Blitz-Brett: kleineres Brett, darüber eine Uhr, die abläuft, solange die Stellung zu sehen ist */
+.klein-brett { width: min(100%, 360px); }
+.merk-uhr { width: min(100%, 360px); height: 5px; margin: 8px auto 0; border-radius: 99px; background: rgba(var(--blaugrau), .18); overflow: hidden; }
+.merk-uhr i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 99px; }
+
+/* Feldfarben-Sprint: großer Feldname, ein Brett zum Abzählen (farbig oder grau) und zwei große Knöpfe */
+.ff-aufgabe { margin: 8px 0 10px; }
+.ff-brett { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 300px); aspect-ratio: 1; margin: 0 auto 14px; border: 2px solid #b9c4d2; border-radius: 10px; overflow: hidden; }
+.ff-feld { position: relative; background: #d3d9e1; box-shadow: inset 0 0 0 .5px rgba(43, 47, 58, .15); color: #2b2f3a; }
+.ff-feld.hell { background: #f4efe4; }
+.ff-feld.dunkel { background: #b7cbd9; }
+.ff-feld.ff-ziel { box-shadow: inset 0 0 0 3px #d4533f; }
+.ff-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; margin: 0 auto; }
+.ff-knopf {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px 12px; cursor: pointer; touch-action: manipulation;
+  font: 700 1.15rem var(--schrift); color: var(--ink); background: var(--glas); border: 2px solid var(--rand); border-radius: 18px; transition: transform .1s;
+}
+.ff-knopf:active { transform: scale(.97); }
+.ff-knopf small { font: 400 .72rem var(--sans); color: var(--muted); }
+.ff-muster { width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(43, 47, 58, .2); }
+.ff-knopf.hell .ff-muster { background: #f4efe4; }
+.ff-knopf.dunkel .ff-muster { background: #b7cbd9; }
+.ff-knopf.gleich .ff-muster { background: linear-gradient(90deg, #b7cbd9 50%, #b7cbd9 50%); }
+.ff-knopf.verschieden .ff-muster { background: linear-gradient(90deg, #f4efe4 50%, #b7cbd9 50%); }
+.ff-knopf.richtig { background: var(--ok-hell); border-color: var(--ok-rand); }
+.ff-knopf.falsch { background: var(--falsch-hell); border-color: var(--falsch-rand); }
+.ff-trick { text-align: center; margin-top: 14px; }

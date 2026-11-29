@@ -109,6 +109,24 @@ try {
     pruefe(`${stufe}: Ergebnis 7 von 8 gespeichert`, e.stufe === stufe && e.wert === 7 && e.regelwerk === 2, JSON.stringify(e));
     klick('[data-aktion=stufen]'); await warte(300);
   }
+  // --- Rätsel des Tages auf der Startseite
+  klick('[data-aktion=front]'); await warte(300);
+  const sichtVorher = $('.sicht').textContent;
+  pruefe('Tagesrätsel: Kachel ganz oben, noch offen', !!$('.grad.tagesraetsel.offen'));
+  await bild(prefix + 'S5-start-mit-raetsel');
+  klick('[data-aktion=tagesraetsel]'); await warte(300);
+  await bild(prefix + 'S6-tagesraetsel');
+  await beantworte(true);
+  pruefe('Tagesrätsel: richtig gelöst, Serie 1 Tag', $('#tipp').classList.contains('gut') && $('#tipp').textContent.includes('1 Tag in Folge'), $('#tipp').textContent);
+  const letztes = JSON.parse(localStorage.getItem('anti-brain-fog.ergebnisse.v1')).at(-1);
+  pruefe('Tagesrätsel: zählt als Runde des Tages', letztes.spiel === 'tagesraetsel' && letztes.wert === 1);
+  klick('#weiter'); await warte(300);
+  pruefe('Tagesrätsel: Kachel zeigt „Gelöst“ und die Serie', $('.grad.tagesraetsel').textContent.includes('Gelöst') && $('.grad.tagesraetsel').textContent.includes('1 Tag'), $('.grad.tagesraetsel').textContent);
+  pruefe('Tagesrätsel: der Nebel lichtet sich', $('.sicht').textContent !== sichtVorher, $('.sicht').textContent);
+  klick('[data-aktion=tagesraetsel]'); await warte(300);
+  pruefe('Tagesrätsel: zweiter Versuch zählt nicht', $('.aufgabe-nr').textContent.includes('zählt nicht'));
+  klick('[data-aktion=front]'); await warte(200);
+
   pruefe('Alle Aufgabenarten kamen vor', ['schachgeber', 'flucht', 'retten', 'fesselung', 'rochade', 'status', 'enpassant', 'umwandlung', 'matt1', 'haengt', 'gratis'].every(t => gesehenTypen.has(t)), [...gesehenTypen].join(','));
   const karten = JSON.parse(localStorage.getItem('karteikarten.entwurf')).karten;
   pruefe('Drei Fehler wurden Karteikarten', karten.filter(k => k.schach).length === 3, karten.length);

@@ -11,6 +11,9 @@ import { erzeugeZahlenMerken } from '../../zahlen-merken/ui/zahlen-merken-spiel.
 import { erzeugeBlitzErkennen } from '../../blitz-erkennen/ui/blitz-spiel.js';
 import { erzeugeKassensturz } from '../../kassensturz/ui/kassensturz-spiel.js';
 import { erzeugeSchach } from '../../schach-lernen/ui/schach-spiel.js';
+import { erzeugeBlitzBrett } from '../../blitz-brett/ui/blitz-brett-spiel.js';
+import { erzeugeFeldfarben } from '../../feldfarben/ui/feldfarben-spiel.js';
+import { erzeugeTagesraetsel } from '../../schach-lernen/ui/tagesraetsel-ansicht.js';
 import { erzeugeVerlauf } from '../../verlauf/ui/verlauf-ansicht.js';
 import { berechneKlarheit } from '../../verlauf/domain/klarheit.js';
 import { zeichneLandschaft } from './landschaft.js';
@@ -21,10 +24,11 @@ import { zeichneLandschaft } from './landschaft.js';
 // Spiele mit eigenem Menü können mit menueZusatz() etwas unter ihre Stufen setzen (Schach: Beispiele der Figuren).
 const ergebnisse = new LocalStorageErgebnisRepository();
 const bestwerte = new Bestwerte(ergebnisse);
-const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erzeugeBlitzErkennen, erzeugeKassensturz, erzeugeSchach].map(erzeuge => erzeuge({ bestwerte }));
+const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erzeugeBlitzErkennen, erzeugeKassensturz, erzeugeBlitzBrett, erzeugeFeldfarben, erzeugeSchach].map(erzeuge => erzeuge({ bestwerte }));
 const etappenSpiele = spiele.filter(s => !s.eigenesMenue);
 const eigeneSpiele = spiele.filter(s => s.eigenesMenue);
 const verlauf = erzeugeVerlauf({ ergebnisse, spiele });
+const tagesraetsel = erzeugeTagesraetsel({ ergebnisse });
 
 const ansicht = document.querySelector('#ansicht');
 const zustand = { spiel: null, stufe: null, lauf: null, runden: 0, sicht: 0 };
@@ -58,8 +62,10 @@ function zeigeFront() {
   zustand.spiel = null;
   zustand.stufe = null;
   ansicht.innerHTML = `
-    <p class="einleitung">Wähle eine Stufe. Jede bringt ${etappenSpiele.length} Spiele für einen klaren Kopf.</p>
     ${sichtZeile()}
+    <div class="grad-liste">${tagesraetsel.kachelHtml()}</div>
+    <h3 class="abschnitt">Etappen</h3>
+    <p class="einleitung">Wähle eine Stufe. Jede bringt ${etappenSpiele.length} Spiele für einen klaren Kopf.</p>
     <div class="grad-liste">${Stufe.ALLE.map(s => `
       <button class="grad etappe" data-aktion="etappe" data-stufe="${s.schluessel}">
         <span class="grad-sterne" aria-label="${s.sterne.length} von 4 Sternen">${s.sterne}</span>
@@ -182,6 +188,7 @@ document.addEventListener('click', e => {
     case 'stufen': zustand.spiel?.eigenesMenue ? zeigeMenue(zustand.spiel) : zeigeFront(); break;
     case 'spiele': zustand.spiel && !zustand.spiel.eigenesMenue && zustand.stufe ? zeigeEtappe(zustand.stufe) : zeigeFront(); break;
     case 'verlauf': haltAn(); zustand.spiel = null; zustand.lauf = verlauf.zeige(ansicht); break;
+    case 'tagesraetsel': haltAn(); zustand.spiel = null; zustand.lauf = tagesraetsel.zeige(ansicht, { fertig: () => { aktualisiereSicht(); zeigeFront(); } }); break;
     default: zustand.lauf?.klick?.(el);
   }
 });

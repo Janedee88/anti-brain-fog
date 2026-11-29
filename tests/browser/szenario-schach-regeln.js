@@ -66,6 +66,12 @@ try {
     const arten = [...new Set(liste.map(verteilung))].filter(Boolean).join('/');
     pruefe(`Aufgaben ${name}: ${Math.round(ms)} ms je Aufgabe, ${ersatz}× Ersatz${arten ? ', Antworten ' + arten : ''}`, fehler === 0 && ersatz <= 2 && ms < 250, `${fehler} falsch, ${ersatz}× Ersatz, ${Math.round(ms)} ms`);
   }
+
+  // Rätsel des Tages: dasselbe Datum ergibt dasselbe Rätsel, 60 Tage hintereinander ohne Ersatz-Stellung
+  const T = await import('/src/schach-lernen/application/tagesraetsel-service.js');
+  pruefe('Tagesrätsel: gleiches Datum, gleiches Rätsel', T.raetselFuer('2026-11-29').aufgabe.fen === T.raetselFuer('2026-11-29').aufgabe.fen);
+  const tage = Array.from({ length: 60 }, (_, i) => T.raetselFuer(new Date(Date.UTC(2026, 10, 1) + i * 86400000).toISOString().slice(0, 10)));
+  pruefe('Tagesrätsel: 60 Tage, alle verschieden, keine Ersatz-Stellung', new Set(tage.map(t => t.aufgabe.fen)).size === 60 && !tage.some(t => t.aufgabe.ersatz), tage.filter(t => t.aufgabe.ersatz).length);
 } catch (e) {
   bericht.push('ABBRUCH ' + e.message + '\n' + e.stack);
 }

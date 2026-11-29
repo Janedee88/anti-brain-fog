@@ -166,8 +166,6 @@ a.kat { text-decoration: none; }
 .btn:active { transform: scale(.96); }
 .btn.gross { background: var(--weiss); padding: 14px 26px; font-size: 1.05rem; }
 a.btn { display: inline-block; color: var(--ink); text-decoration: none; }
-.schmal { display: none; }
-@media (max-width: 430px) { .breit { display: none; } .schmal { display: inline; } }
 .btn.klein { padding: 6px 12px; font-size: .85rem; border-radius: 10px; }
 .btn.warn { color: var(--warn); }
 .fortschritt { margin: 18px auto 0; max-width: 320px; text-align: center; font-size: .8rem; color: var(--muted); }
@@ -302,7 +300,8 @@ button, .indexkarte.lern, .mini-karte { touch-action: manipulation; }
   .app { padding-top: 10px; }
   .kopf { flex-wrap: wrap; row-gap: 8px; }
   h1 { font-size: 1.5rem; }
-  .rechts { width: 100%; justify-content: space-between; }
+  .rechts { width: 100%; justify-content: space-between; gap: 8px; }
+  .spiele-link { white-space: nowrap; }
   .aktion { gap: 8px; }
   .aktion button { font-size: .88rem; padding: 14px 4px; min-height: 60px; }
   .indexkarte.lern .oben { padding: 36px 20px 18px 44px; min-height: 130px; }
@@ -374,3 +373,6 @@ button, .indexkarte.lern, .mini-karte { touch-action: manipulation; }
   }
   .himmel i { opacity: .38; }
 }
+
+/* Kleine iPhones (SE, mini): Knöpfe oben etwas schmaler, damit die Kopfzeile nicht umbricht */
+@media (max-width: 380px) { .kopf .btn.klein { padding-inline: 10px; } }

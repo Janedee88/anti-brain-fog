@@ -1,4 +1,4 @@
-import { esc, formatDelta, formatWert, sekunden } from '../../shared/training/ansichten.js';
+import { esc, formatDelta, formatWert, sekunden, symbolHtml } from '../../shared/training/ansichten.js';
 import { Stufe } from '../../shared/training/stufe.js';
 import { VerlaufService } from '../application/verlauf-service.js';
 import { LocalStorageNotizRepository } from '../infrastructure/local-storage-notiz-repository.js';
@@ -70,8 +70,9 @@ export function erzeugeVerlauf({ ergebnisse, spiele }) {
           ${kopf('v-zurueck', titel)}
           <article class="zettel">
             <header class="zettel-best">
-              <small>${bestName(spiel)}</small>
+              <small>${symbolHtml('👑')} ${bestName(spiel)}</small>
               <b>${formatWert(spiel.einheit, z.bester)}</b>
+              ${besterEintrag.name ? `<span class="zettel-halter">von ${esc(besterEintrag.name)}</span>` : ''}
               <span>${datum(besterEintrag.zeitpunkt)}</span>
             </header>
             <p class="v-zusammen"><b>${z.anzahl}</b> ${z.anzahl === 1 ? 'Runde' : 'Runden'} · zuletzt <b>${formatWert(spiel.einheit, z.letzter)}</b>${gesamt}</p>
@@ -81,7 +82,7 @@ export function erzeugeVerlauf({ ergebnisse, spiele }) {
             </div>
             <ol class="zettel-liste">${[...eintraege].reverse().map(e => `
               <li class="zettel-zeile">
-                <span class="zz-wann">${datum(e.zeitpunkt)}</span>
+                <span class="zz-wann">${e.rekord ? `<span class="zz-krone" title="Neuer Rekord">${symbolHtml('👑')}</span> ` : ''}${datum(e.zeitpunkt)}${e.name ? ` · ${esc(e.name)}` : ''}</span>
                 <span class="zz-wert">${formatWert(spiel.einheit, e.wert)}</span>
                 ${deltaHtml(spiel, e)}
                 <input class="v-notiz" data-notiz="${esc(e.id)}" value="${esc(e.notiz)}" maxlength="300" placeholder="Notiz …" aria-label="Notiz zu dieser Runde">

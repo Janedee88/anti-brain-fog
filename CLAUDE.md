@@ -43,10 +43,10 @@ Regeln:
 - `anti-brain-fog`: nur die Oberfläche (Menü), die die Spiele zusammenstellt. Der Hintergrund ist eine Nebel-Landschaft, die mit der Tagesklarheit (`--klarheit`, berechnet in `verlauf/domain/klarheit.js`) klarer wird.
 - `tipps`: kleine Alltags-Hacks (Lernen, Schlaf, Fokus). Nur aufnehmen, was zur Forschung passt, sonst mit „kann“ formulieren.
 - `zitate`: Zitate am Seitenrand. Nur Zitate aufnehmen, deren Urheber sicher ist; unbelegte als „sinngemäß“ kennzeichnen.
-- `shared/training`: Stufen, Bewertung, Bestwerte und Ergebnis-Speicher, die alle Spiele teilen.
+- `shared/training`: Stufen, Bewertung, Bestwerte und Ergebnis-Speicher, die alle Spiele teilen. Dazu der Rekord: Krone, Name des Rekordhalters (wird bei jedem neuen Rekord erfragt und im Ergebnis gespeichert) und eine zufällige Feier (`rekord-feier.js`).
 - `verlauf`: ein Zettel pro Spiel und Stufe (Bestwert oben, kleines Diagramm, alle Runden mit Veränderung und Notiz); berechnet auch die Klarheit des Tages. Liest nur die Ergebnisse aus `shared/training`.
 - `karten-bilder`: Bilder und Sticker auf der unteren Kartenhälfte (verschieben, skalieren, drehen; „über dem Text“ oder „Text umfließt“). Fotos werden vor dem Speichern verkleinert.
 
 ## Tests
 
-Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Datensicherheit, Anti Brain Fog.
+Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Datensicherheit, Anti Brain Fog, Rekord.

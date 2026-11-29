@@ -29,6 +29,15 @@ export class LocalStorageErgebnisRepository extends ErgebnisRepository {
   speichern(ergebnis) {
     this.#liste.push(ergebnis);
     this.#liste = this.#liste.slice(-MAXIMUM);
+    this.#sichern();
+  }
+
+  aktualisieren(zeitpunkt, felder) {
+    this.#liste = this.#liste.map(e => (e.zeitpunkt === zeitpunkt ? { ...e, ...felder } : e));
+    this.#sichern();
+  }
+
+  #sichern() {
     try { localStorage.setItem(SCHLUESSEL, JSON.stringify(this.#liste)); } catch (e) { /* Speichern nicht möglich, die Runde zählt trotzdem */ }
   }
 }

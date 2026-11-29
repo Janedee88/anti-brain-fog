@@ -222,7 +222,7 @@ try {
   pruefe('Verlauf: gespielte Zettel zeigen Runden und Bestwert', $$('.zettel-mini:not(.leer)').length >= 6 && $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small').textContent.includes('2 Runden · Bestzeit'), $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small')?.textContent);
   await bild(prefix + 'G0-zettel');
   klick('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht]'); await warte(250);
-  pruefe('Zettel: Bestzeit ganz oben', $('.zettel > :first-child')?.classList.contains('zettel-best') && $('.zettel-best small').textContent === 'Bestzeit' && /\d/.test($('.zettel-best b').textContent), $('.zettel-best')?.textContent);
+  pruefe('Zettel: Bestzeit ganz oben', $('.zettel > :first-child')?.classList.contains('zettel-best') && $('.zettel-best small').textContent.includes('Bestzeit') && /\d/.test($('.zettel-best b').textContent), $('.zettel-best')?.textContent);
   pruefe('Zettel: zwei Runden, die neueste oben, mit Veränderung', $$('.zettel-zeile').length === 2 && /[▲▼]/.test($$('.zettel-zeile .v-delta')[0].textContent) && $$('.zettel-zeile .v-delta')[1].textContent.includes('erste Runde'), $$('.zettel-zeile .v-delta').map(d => d.textContent).join(' | '));
   const delta = $$('.v-delta')[0].textContent;
   pruefe('Zettel: Veränderung hat Vorzeichen und Einheit (zum Beispiel „▼ −8,5 s“)', /[+−]\d+,\d s/.test(delta), delta);
@@ -235,7 +235,7 @@ try {
   klick('[data-aktion=v-zurueck]'); await warte(250);
   pruefe('Zettel: zurück zur Übersicht', $$('.zettel-mini').length === 24);
   klick('.zettel-mini[data-spiel=zahlen-merken][data-stufe=leicht]'); await warte(250);
-  pruefe('Zettel: Zahlen merken zeigt „Bestwert 3 Ziffern“', $('.zettel-best small')?.textContent === 'Bestwert' && $('.zettel-best b')?.textContent.includes('3 Ziffern'), $('.zettel-best')?.textContent);
+  pruefe('Zettel: Zahlen merken zeigt „Bestwert 3 Ziffern“', $('.zettel-best small')?.textContent.includes('Bestwert') && $('.zettel-best b')?.textContent.includes('3 Ziffern'), $('.zettel-best')?.textContent);
   klick('[data-aktion=v-zurueck]'); await warte(250);
   klick('.zettel-mini[data-spiel=kopfrechnen][data-stufe=profi]'); await warte(250);
   pruefe('Zettel: leerer Zettel sagt, dass noch nichts gespielt wurde', $$('.zettel-zeile').length === 0 && $('.zettel').textContent.includes('noch nichts'));

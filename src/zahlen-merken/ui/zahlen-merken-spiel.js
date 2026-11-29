@@ -33,6 +33,7 @@ export function erzeugeZahlenMerken({ bestwerte }) {
         <p class="aufgabe-nr" id="info"></p>
         <div class="merk-zahl" id="zahl" aria-live="polite"></div>
         <div class="merk-slots" id="slots" aria-hidden="true"></div>
+        <button class="link" id="wiederholen" data-aktion="wiederholen" hidden>↻ Zahlen noch einmal zeigen</button>
         <div class="tastenfeld" id="tasten" role="group" aria-label="Zahlenfeld">
           ${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(z => `<button class="taste" data-aktion="ziffer" data-z="${z}">${z}</button>`).join('')}
           <button class="taste" data-aktion="loeschen" aria-label="Letzte Ziffer löschen">⌫</button>
@@ -67,6 +68,7 @@ export function erzeugeZahlenMerken({ bestwerte }) {
         eingabe = [];
         zeigeLeben();
         $('#tasten').classList.add('aus');
+        $('#wiederholen').hidden = true;
         $('#slots').innerHTML = '';
         $('#info').textContent = `${runde.laenge} Ziffern${runde.konfig.rueckwaerts ? ' · später rückwärts eingeben' : ''}`;
         const folge = runde.folge;
@@ -77,6 +79,7 @@ export function erzeugeZahlenMerken({ bestwerte }) {
         spaeter(() => {
           phase = 'eingabe';
           $('#tasten').classList.remove('aus');
+          $('#wiederholen').hidden = false;
           $('#info').textContent = runde.konfig.rueckwaerts ? 'Jetzt rückwärts eingeben!' : 'Jetzt eingeben!';
           zeigeSlots();
         }, 700 + folge.length * (runde.konfig.anzeigeMs + PAUSE_MS));
@@ -84,6 +87,7 @@ export function erzeugeZahlenMerken({ bestwerte }) {
 
       const pruefe = () => {
         phase = 'pause';
+        $('#wiederholen').hidden = true;
         const laenge = runde.laenge; // vor dem Antworten merken, danach kann die Folge länger sein
         const ergebnis = runde.antworten(eingabe);
         zeigeLeben();
@@ -115,6 +119,7 @@ export function erzeugeZahlenMerken({ bestwerte }) {
         klick(el) {
           if (el.dataset.aktion === 'ziffer') ziffer(el.dataset.z);
           else if (el.dataset.aktion === 'loeschen') loesche();
+          else if (el.dataset.aktion === 'wiederholen' && phase === 'eingabe') zeigeFolge();
         },
         taste(e) {
           if (/^[0-9]$/.test(e.key)) ziffer(e.key);

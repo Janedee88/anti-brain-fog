@@ -3,6 +3,7 @@ import { tipps } from '../../tipps/ui/tipps.js';
 import { Bestwerte } from '../../shared/training/bestwerte.js';
 import { LocalStorageErgebnisRepository } from '../../shared/training/local-storage-ergebnis-repository.js';
 import { Stufe } from '../../shared/training/stufe.js';
+import { feiereRekord } from '../../shared/training/rekord-feier.js';
 import { bindeInfo, esc, infoHtml, symbolHtml } from '../../shared/training/ansichten.js';
 import { erzeugeKopfrechnen } from '../../kopfrechnen/ui/kopfrechnen-spiel.js';
 import { erzeugeFarbwoerter } from '../../farbwoerter/ui/farbwoerter-spiel.js';
@@ -92,7 +93,7 @@ function zeigeEtappe(schluessel) {
     <p class="einleitung">${esc(stufe.untertitel)}. Wähle ein Spiel:</p>
     <div class="grad-liste">${etappenSpiele.map(s => {
       const st = s.stufen().find(x => x.schluessel === schluessel);
-      return spielKarte(s, 'spielstart', st.beschreibung, st.bestwertText ? 'Bestwert<br><b>' + esc(st.bestwertText) + '</b>' : 'Neu');
+      return spielKarte(s, 'spielstart', st.beschreibung, st.bestwertText ? symbolHtml('👑') + ' Rekord<br><b>' + esc(st.bestwertText) + '</b>' : 'Neu');
     }).join('')}</div>
     ${infoHtml({ karten })}
     ${hackZeile()}`;
@@ -110,14 +111,46 @@ function zeigeMenue(spiel) {
       <button class="grad" data-aktion="stufe" data-stufe="${s.schluessel}">
         <span class="grad-sterne" aria-hidden="true">${s.sterne}</span>
         <span class="grad-text"><b>${esc(s.name)}</b><small>${esc(s.beschreibung)}</small></span>
-        <span class="grad-best">${s.bestwertText ? 'Bestwert<br><b>' + esc(s.bestwertText) + '</b>' : 'Neu'}</span>
+        <span class="grad-best">${s.bestwertText ? symbolHtml('👑') + ' Rekord<br><b>' + esc(s.bestwertText) + '</b>' : 'Neu'}</span>
       </button>`).join('')}</div>
     ${infoHtml(spiel.info)}`;
 }
 
 /* ---------- 3. Runde ---------- */
 // Nach jeder dritten Runde leuchtet ein Zitat am Rand auf
-const nav = { beendet() { aktualisiereSicht(); if (++zustand.runden % 3 === 0) setTimeout(zwischendurch, 900); } };
+const nav = { beendet() { aktualisiereSicht(); zeigeRekord(); if (++zustand.runden % 3 === 0) setTimeout(zwischendurch, 900); } };
+
+/* ---------- Rekord: Krone, Name des Halters, bei einem neuen Rekord Feier und Namensfeld ---------- */
+const nameZeile = name => (name ? `von ${esc(name)}` : '');
+
+function zeigeRekord() {
+  const runde = ergebnisse.alle().at(-1);
+  const zeile = ansicht.querySelector('.rekord-zeile');
+  if (!runde || !zeile) return;
+  const halter = bestwerte.rekordhalter(runde.spiel, runde.stufe, runde.kleinerIstBesser);
+  zeile.querySelector('.rekord-name').innerHTML = nameZeile(halter?.name);
+  const neu = ansicht.querySelector('#rekord-neu');
+  if (!neu || !runde.rekord) return;
+  neu.innerHTML = `
+    <span class="rekord-titel">${symbolHtml('👑')} Neuer Rekord!</span>
+    <span class="rekord-form">
+      <label for="rekord-name">Wer hat ihn geknackt?</label>
+      <input id="rekord-name" class="rekord-name-feld" maxlength="30" value="${esc(bestwerte.letzterName())}" placeholder="Dein Name" autocomplete="off" data-zeitpunkt="${runde.zeitpunkt}">
+      <button class="btn" data-aktion="rekord-name">Eintragen</button>
+    </span>`;
+  feiereRekord();
+  if (matchMedia('(pointer: fine)').matches) neu.querySelector('input').focus({ preventScroll: true });
+}
+
+function trageNameEin() {
+  const feld = ansicht.querySelector('.rekord-name-feld');
+  if (!feld) return;
+  const name = bestwerte.namenSetzen(Number(feld.dataset.zeitpunkt), feld.value);
+  if (!name) return feld.focus();
+  ansicht.querySelector('#rekord-neu').innerHTML = `<span class="rekord-titel">${symbolHtml('👑')} ${esc(name)}</span>`;
+  const zeile = ansicht.querySelector('.rekord-name');
+  if (zeile) zeile.innerHTML = nameZeile(name);
+}
 
 function starte(spiel, stufe) {
   haltAn();
@@ -142,6 +175,7 @@ document.addEventListener('click', e => {
     case 'stufe': starte(zustand.spiel, el.dataset.stufe); break;
     case 'nochmal': starte(zustand.spiel, zustand.stufe); break;
     case 'abbrechen': zurueck(); break;
+    case 'rekord-name': trageNameEin(); break;
     // „Andere Stufe“ und „Anderes Spiel“ aus dem Ergebnis
     case 'stufen': zustand.spiel?.eigenesMenue ? zeigeMenue(zustand.spiel) : zeigeFront(); break;
     case 'spiele': zustand.spiel && !zustand.spiel.eigenesMenue && zustand.stufe ? zeigeEtappe(zustand.stufe) : zeigeFront(); break;
@@ -172,6 +206,8 @@ function pfeilFokus(e) {
 }
 
 document.addEventListener('keydown', e => {
+  if (e.target.classList?.contains('rekord-name-feld')) { if (e.key === 'Enter') trageNameEin(); return; }
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; // Eingabefelder gehören nicht dem Spiel
   if (zustand.lauf?.taste?.(e) === true) return; // das Spiel hat die Taste selbst benutzt
   pfeilFokus(e);
 });

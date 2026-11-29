@@ -126,6 +126,11 @@ export function bindeInfo() {
   });
 }
 
+// Die Zeile „Bestwert“ ist der Rekord: Sie steht immer da und trägt eine Krone. Den Namen des Rekordhalters ergänzt das Menü.
+const zeileHtml = ([name, wert]) => (name === 'Bestwert'
+  ? `<li class="rekord-zeile"><span>${symbolHtml('👑')} Rekord<small class="rekord-name"></small></span><b>${esc(wert)}</b></li>`
+  : `<li><span>${esc(name)}</span><b>${esc(wert)}</b></li>`);
+
 /** zeilen = [[Beschriftung, Wert], …]. Die Knöpfe werden vom Menü von Anti Brain Fog bedient. */
 export function ergebnisHtml({ kopfzeile, haupt, bewertung, neuerBestwert, zeilen, info }) {
   const b = BEWERTUNG[bewertung];
@@ -135,8 +140,8 @@ export function ergebnisHtml({ kopfzeile, haupt, bewertung, neuerBestwert, zeile
       <div class="gross">${esc(haupt)}</div>
       <p class="bewertung">${b.titel}</p>
       <p class="muted">${b.text}</p>
-      ${neuerBestwert ? '<p class="rekord">Neuer Bestwert!</p>' : ''}
-      <ul class="zahlen">${zeilen.map(([name, wert]) => `<li><span>${esc(name)}</span><b>${esc(wert)}</b></li>`).join('')}</ul>
+      ${neuerBestwert ? '<p class="rekord" id="rekord-neu">Neuer Rekord!</p>' : ''}
+      <ul class="zahlen">${zeilen.map(zeileHtml).join('')}</ul>
     </div>
     ${infoHtml(info)}
     <div class="row-knoepfe" style="margin-top:18px">

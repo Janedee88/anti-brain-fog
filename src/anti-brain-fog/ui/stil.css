@@ -218,7 +218,7 @@
 /* Schach lernen */
 .schach-frage { margin: 6px 0 0; text-align: center; }
 .brett { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); width: min(100%, 400px); aspect-ratio: 1; margin: 10px auto; overflow: hidden; border: 2px solid #b9c4d2; border-radius: 12px; box-shadow: 0 14px 28px -16px rgba(var(--schatten), .6); }
-.feld { position: relative; display: grid; min-width: 0; min-height: 0; overflow: hidden; place-items: center; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; font: 400 clamp(1.5rem, 8vw, 2.5rem) / 1 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
+.feld { position: relative; display: grid; color: #2b2f3a; min-width: 0; min-height: 0; overflow: hidden; place-items: center; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; font: 400 clamp(1.5rem, 8vw, 2.5rem) / 1 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
 .feld.hell { background: #f4efe4; }
 .feld.dunkel { background: #b7cbd9; }
 .feld .figur { position: relative; z-index: 1; }
@@ -240,8 +240,64 @@
 .tipp-lampe.puls { animation: leuchten 1.6s ease-in-out infinite; }
 @keyframes leuchten { 50% { box-shadow: 0 0 0 9px rgba(224, 165, 38, .28); } }
 
+.beispiel-knopf { padding: 11px 14px; font: inherit; font-weight: 600; color: var(--ink); background: var(--glas); border: 2px solid var(--rand); border-radius: 14px; cursor: pointer; white-space: nowrap; }
+
+/* Schach: ein Beispiel-Knopf pro Figur unter den Stufen */
+.figuren-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.figur-knopf {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px 10px; cursor: pointer;
+  font: inherit; color: var(--ink); background: var(--glas); border: 1px solid var(--kante); border-radius: 18px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 22px -14px rgba(var(--schatten), .5); transition: transform .15s;
+}
+.figur-knopf:active { transform: scale(.96); }
+.fk-zeichen { font: 400 2.1rem / 1.1 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
+.figur-knopf b { font: 700 .98rem var(--serif); }
+.figur-knopf small { color: var(--muted); font-size: .74rem; }
+
+/* Schach: Fenster „So zieht …“ mit kleinem Brett, auf dem die Figur Züge vormacht */
+dialog.figur-beispiel { padding: 0; background: rgb(var(--flaeche)); width: min(94vw, 420px); max-height: 92vh; max-height: 92dvh; overflow: auto; animation: dialog-ein .3s ease-out; }
+.fb-innen { padding: 18px 18px 16px; }
+.fb-kopf { display: flex; align-items: flex-start; gap: 12px; }
+.fb-zeichen { font: 400 2.4rem / 1 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
+.fb-titel { flex: 1; min-width: 0; }
+.fb-titel h3 { margin: 2px 0 2px; }
+.fb-titel p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.fb-zu { flex: none; width: 40px; height: 40px; margin: -6px -6px 0 0; font-size: 1.1rem; color: var(--muted); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.fb-zu:hover { color: var(--ink); }
+.fb-brett { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); width: min(100%, 340px); aspect-ratio: 1; margin: 14px auto 0; overflow: hidden; border: 2px solid #b9c4d2; border-radius: 10px; }
+.fb-feld { position: relative; display: grid; color: #2b2f3a; place-items: center; min-width: 0; min-height: 0; font: 400 clamp(1.3rem, 7vw, 2.1rem) / 1 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
+.fb-feld.hell { background: #f4efe4; }
+.fb-feld.dunkel { background: #b7cbd9; }
+.fb-feld.start { box-shadow: inset 0 0 0 3px var(--gold); }
+.fb-feld .figur { position: relative; z-index: 1; transition: opacity .25s, transform .25s; }
+.fb-feld .figur.geschlagen { opacity: 0; transform: scale(.5); }
+/* Punkt: hierhin darf die Figur. Ring: hier darf sie schlagen */
+.fb-feld.fb-ziel::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(46, 158, 107, .75); }
+.fb-feld.fb-schlag::after { content: ""; position: absolute; inset: 7%; border-radius: 50%; border: 3px solid rgba(212, 83, 63, .85); }
+.fb-figur {
+  position: absolute; z-index: 3; display: grid; place-items: center; width: 12.5%; height: 12.5%;
+  font: 400 clamp(1.3rem, 7vw, 2.1rem) / 1 "Apple Symbols", "Segoe UI Symbol", var(--sans);
+  transition: left .65s ease-in-out, top .65s ease-in-out, opacity .3s, transform .25s; pointer-events: none;
+}
+.fb-figur.sofort { transition: none; }
+.fb-figur.blass { opacity: 0; }
+.fb-figur.springt { transform: scale(1.3) translateY(-6%); filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .3)); }
+.fb-figur.befoerdert { animation: befoerdert .6s ease-out; }
+@keyframes befoerdert { 40% { transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .fb-figur { transition: opacity .3s; } .fb-figur.befoerdert { animation: none; } }
+.fb-text { min-height: 4.4em; margin: 12px 2px 10px; line-height: 1.45; }
+.fb-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fb-nav .btn:disabled { opacity: .35; cursor: default; }
+.fb-punkte { display: flex; gap: 6px; }
+.fb-punkte i { width: 8px; height: 8px; border-radius: 50%; background: rgba(var(--blaugrau), .35); }
+.fb-punkte i.aktiv { background: var(--gold); }
+.fb-mehr { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(var(--blaugrau), .25); }
+.fb-mehr summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: .9rem; padding: 4px 0; }
+.fb-mehr p, .fb-mehr li { line-height: 1.45; font-size: .92rem; }
+.fb-mehr ul { padding-left: 1.2em; margin: 6px 0 0; display: flex; flex-direction: column; gap: 6px; }
+
 /* Tastatur: sichtbarer Fokus */
-.grad:focus-visible, .farb-knopf:focus-visible, .symbol-knopf:focus-visible, .taste:focus-visible, .zettel-mini:focus-visible, .btn:focus-visible, .tipp-lampe:focus-visible {
+.grad:focus-visible, .farb-knopf:focus-visible, .symbol-knopf:focus-visible, .taste:focus-visible, .zettel-mini:focus-visible, .btn:focus-visible, .tipp-lampe:focus-visible, .beispiel-knopf:focus-visible, .figur-knopf:focus-visible, .fb-zu:focus-visible {
   outline: 3px solid #3a78d8; outline-offset: 2px;
 }
 .feld.cursor { box-shadow: inset 0 0 0 4px #3a78d8; }

@@ -39,7 +39,7 @@ Regeln:
 
 ## Aktuelle Kontexte
 
-- `kopfrechnen`, `farbwoerter`, `zahlen-merken`, `blitz-erkennen`, `kassensturz`, `schach-lernen`: je ein Spiel mit eigener Domäne (vier Stufen, Ergebnis, Info-Text). Kassensturz rechnet Geld in ganzen Cent und zeigt vor Stufe 1 ein Tipp-Fenster.
+- `kopfrechnen`, `farbwoerter`, `zahlen-merken`, `blitz-erkennen`, `kassensturz`, `schach-lernen`: je ein Spiel mit eigener Domäne (vier Stufen, Ergebnis, Info-Text). Kassensturz rechnet Geld in ganzen Cent und zeigt vor Stufe 1 ein Tipp-Fenster. Schach lernen hat pro Figur ein Beispiel-Fenster (`ui/figur-beispiel.js`, Stellungen in `domain/beispiele.js`), erreichbar unter den Stufen und in jeder Aufgabe; die Texte sind für Erwachsene ohne Schachkenntnis geschrieben.
 - `anti-brain-fog`: nur die Oberfläche (Menü), die die Spiele zusammenstellt. Der Hintergrund ist eine Nebel-Landschaft, die mit der Tagesklarheit (`--klarheit`, berechnet in `verlauf/domain/klarheit.js`) klarer wird.
 - `tipps`: kleine Alltags-Hacks (Lernen, Schlaf, Fokus). Nur aufnehmen, was zur Forschung passt, sonst mit „kann“ formulieren.
 - `zitate`: Zitate am Seitenrand. Nur Zitate aufnehmen, deren Urheber sicher ist; unbelegte als „sinngemäß“ kennzeichnen.

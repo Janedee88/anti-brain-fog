@@ -3,12 +3,14 @@ import { INFO } from '../domain/info.js';
 import { feldName, feldVon } from '../domain/zuege.js';
 import { Figur } from '../domain/figur.js';
 import { SchachService } from '../application/schach-service.js';
+import { bindeBeispielKnoepfe, figurenKnoepfeHtml } from './figur-beispiel.js';
 
 const TIPP_LAMPE_NACH_MS = 15000; // so lange ohne Antippen, dann beginnt die Lampe zu leuchten
 
 // Bildschirm von Schach lernen: Auf dem Brett stehen eine Figur und ein paar andere. Tippe alle Felder an, auf die sie ziehen darf.
 export function erzeugeSchach({ bestwerte }) {
   const dienst = new SchachService({ bestwerte });
+  bindeBeispielKnoepfe();
 
   return {
     schluessel: 'schach-lernen',
@@ -19,6 +21,7 @@ export function erzeugeSchach({ bestwerte }) {
     einheit: 'richtig',
     kleinerIstBesser: false,
     info: INFO,
+    menueZusatz: figurenKnoepfeHtml, // unter den Stufen: ein Beispiel-Knopf pro Figur
     stufen: () => dienst.stufen().map(s => ({ ...s, bestwertText: s.bestwert === null ? null : `${s.bestwert} von 8` })),
 
     zeige(ansicht, stufe, nav) {
@@ -43,6 +46,7 @@ export function erzeugeSchach({ bestwerte }) {
         <p class="tipp-text" id="tipp" aria-live="polite"></p>
         <div class="schach-leiste">
           <button class="tipp-lampe" id="lampe" data-aktion="tipp" aria-label="Tipp anzeigen">💡 Tipp</button>
+          <button class="beispiel-knopf" id="beispiel" data-figur-beispiel="">▶ Beispiel</button>
           <button class="btn gross" id="weiter" data-aktion="pruefen">Prüfen</button>
         </div>`;
 
@@ -84,7 +88,9 @@ export function erzeugeSchach({ bestwerte }) {
         tippNummer = 0;
         $('#nummer').textContent = `Aufgabe ${runde.nummer} von ${runde.anzahl}`;
         $('#balken').style.width = `${(runde.erledigt / runde.anzahl) * 100}%`;
-        $('#frage').innerHTML = `<b>${esc(aktuelleAufgabe.figur.name)}</b>: Tippe alle Felder an, auf die er ziehen darf.`;
+        $('#frage').innerHTML = `<b>${esc(aktuelleAufgabe.figur.name)}</b>: Tippe alle Felder an, auf die ${aktuelleAufgabe.figur.pronomen} ziehen darf.`;
+        $('#beispiel').dataset.figurBeispiel = aktuelleAufgabe.figur.schluessel;
+        $('#beispiel').setAttribute('aria-label', `Beispiel: So zieht ${aktuelleAufgabe.figur.pronomen === 'sie' ? 'die' : 'der'} ${aktuelleAufgabe.figur.name}`);
         $('#tipp').textContent = '';
         $('#tipp').classList.remove('falsch');
         $('#weiter').textContent = 'Prüfen';
@@ -157,6 +163,7 @@ export function erzeugeSchach({ bestwerte }) {
         // Tastatur: Pfeile bewegen den Cursor, Leertaste wählt das Feld, Enter prüft oder geht weiter, T zeigt einen Tipp
         taste(e) {
           if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return false;
+          if (document.querySelector('dialog[open]')) return false; // das Beispiel-Fenster ist offen
           const schritte = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
           if (schritte[e.key]) {
             e.preventDefault();

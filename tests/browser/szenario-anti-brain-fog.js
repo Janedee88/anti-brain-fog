@@ -144,6 +144,13 @@ try {
   // --- Schach lernen: Zugfelder bestimmen
   klick('[data-spiel=schach-lernen]'); await warte(300);
   pruefe('Schach: eigenes Menü mit vier Stufen und Info-Karten', $$('[data-aktion=stufe]').length === 4 && !!$('.info-spur'));
+  pruefe('Schach: ein Beispiel-Knopf pro Figur', $$('.figur-knopf').length === 6);
+  klick('[data-figur-beispiel=dame]'); await warte(300);
+  pruefe('Schach: Beispiel der Dame zeigt 27 Zielfelder', !!$('dialog.figur-beispiel[open]') && $$('.fb-feld.fb-ziel').length === 27, $$('.fb-feld.fb-ziel').length);
+  klick('[data-fb=weiter]'); await warte(200);
+  pruefe('Schach: zweites Beispiel mit zwei Figuren zum Schlagen', $$('.fb-feld.fb-schlag').length === 2);
+  klick('[data-fb=weiter]'); await warte(200);
+  pruefe('Schach: „Fertig“ schließt das Beispiel', !$('dialog'));
   klick('[data-stufe=leicht]'); await warte(500);
   const { zuege } = await import('/src/schach-lernen/domain/zuege.js');
   const NAMEN = { 'Turm': 'turm', 'Läufer': 'laeufer', 'Dame': 'dame', 'König': 'koenig', 'Springer': 'springer', 'Bauer': 'bauer' };
@@ -158,6 +165,11 @@ try {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await warte(100);
       pruefe('Schach: Pfeiltaste zeigt den Cursor', !!$('.feld.cursor'));
       klick('#lampe'); pruefe('Schach: Tipp-Knopf zeigt Text', $('#tipp').textContent.length > 10);
+      klick('#beispiel'); await warte(200);
+      pruefe('Schach: Beispiel-Knopf zeigt die Figur der Aufgabe', $('dialog.figur-beispiel')?.getAttribute('aria-label').includes($('#frage b').textContent));
+      $('dialog.figur-beispiel').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      pruefe('Schach: Enter im Beispiel prüft die Aufgabe nicht', $('#weiter').dataset.aktion === 'pruefen');
+      $('dialog.figur-beispiel').close(); await warte(100);
       await bild(prefix + 'F1-schach');
     }
     ziele.forEach(z => klick(`[data-feld=${z}]`));

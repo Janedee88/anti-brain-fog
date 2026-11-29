@@ -18,6 +18,7 @@ import { zeichneLandschaft } from './landschaft.js';
 // Das Menü von Anti Brain Fog. Startseite: vier Stufen als Liste. Eine Stufe zeigt alle Spiele
 // dieser Stufe. Spiele mit eigenem Menü (Schach lernen) stehen darunter. Die Spiele selbst liegen in eigenen Domänen.
 // Jedes Spiel liefert: schluessel, name, zeichen, beschreibung, info, stufen() und zeige(ansicht, stufe, nav).
+// Spiele mit eigenem Menü können mit menueZusatz() etwas unter ihre Stufen setzen (Schach: Beispiele der Figuren).
 const ergebnisse = new LocalStorageErgebnisRepository();
 const bestwerte = new Bestwerte(ergebnisse);
 const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erzeugeBlitzErkennen, erzeugeKassensturz, erzeugeSchach].map(erzeuge => erzeuge({ bestwerte }));
@@ -113,6 +114,7 @@ function zeigeMenue(spiel) {
         <span class="grad-text"><b>${esc(s.name)}</b><small>${esc(s.beschreibung)}</small></span>
         <span class="grad-best">${s.bestwertText ? symbolHtml('👑') + ' Rekord<br><b>' + esc(s.bestwertText) + '</b>' : 'Neu'}</span>
       </button>`).join('')}</div>
+    ${spiel.menueZusatz?.() ?? ''}
     ${infoHtml(spiel.info)}`;
 }
 
@@ -186,7 +188,7 @@ document.addEventListener('click', e => {
 
 // Pfeiltasten: durch Listen, Antwortknöpfe und das Zahlenfeld gehen, Enter oder Leertaste wählt.
 // Links und rechts gehören den Info-Karten, solange welche zu sehen sind. Gruppen mit Spalten springen mit hoch und runter eine Zeile.
-const GRUPPEN = '.grad-liste, .zettel-raster, .farb-optionen, .symbol-optionen, .tastenfeld, .v-chips, .row-knoepfe';
+const GRUPPEN = '.grad-liste, .figuren-raster, .zettel-raster, .farb-optionen, .symbol-optionen, .tastenfeld, .v-chips, .row-knoepfe';
 
 function pfeilFokus(e) {
   if (!e.key.startsWith('Arrow') || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;

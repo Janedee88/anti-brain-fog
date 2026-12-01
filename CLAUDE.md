@@ -47,6 +47,8 @@ Regeln:
   - Erst sehen, dann tun: vor einer neuen Stufe stehen ihre Lektionen (`domain/lektionen.js`), in jeder Aufgabe „📖 Regel“ bzw. „▶ Beispiel“ (`ui/brett-film.js` spielt beide ab).
   - Ergebnisse tragen `regelwerk: 2`. Ältere Runden der Stufen 2 bis 4 (damals nur Ziehen) zählt der Ergebnis-Speicher zu Stufe 1.
   - Rätsel des Tages (`application/tagesraetsel-service.js`, Kachel oben auf der Startseite von Anti Brain Fog): Das Datum ist der Startwert des Zufalls, also für alle gleich. Nur der erste Versuch zählt (Ergebnis `spiel: 'tagesraetsel'`, lichtet den Nebel); dazu eine Serie der Tage in Folge.
+- `zehn-finger`: Zehn-Finger-Trainer unter „Zum Lernen“ (nur mit echter Tastatur). Deutsche Tastatur und Finger in `domain/tastatur.js`, Texte je Stufe in `domain/texte.js` (jede Stufe nur ihre Zeichen), falsche Anschläge halten den Cursor an. Schwächen (`zehn-finger.schwaechen`) machen schwache Buchstaben häufiger.
+- `gehirn`: Seite „Was im Gehirn passiert“. Sie sammelt aus jedem Spiel die Info-Karte mit `rolle: 'gehirn'` (jedes neue Spiel braucht eine) und zeigt dazu das Allgemeine aus `domain/wissen.js`.
 - `anti-brain-fog`: nur die Oberfläche (Menü), die die Spiele zusammenstellt. Der Hintergrund ist eine Nebel-Landschaft, die mit der Tagesklarheit (`--klarheit`, berechnet in `verlauf/domain/klarheit.js`) klarer wird.
 - `tipps`: kleine Alltags-Hacks (Lernen, Schlaf, Fokus). Nur aufnehmen, was zur Forschung passt, sonst mit „kann“ formulieren.
 - `zitate`: Zitate am Seitenrand. Nur Zitate aufnehmen, deren Urheber sicher ist; unbelegte als „sinngemäß“ kennzeichnen.
@@ -58,4 +60,4 @@ Regeln:
 
 ## Tests
 
-Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Datensicherheit (auf index.html); Anti Brain Fog, Rekord, Schach-Regeln (Perft, Aufgaben-Erzeuger, Rätsel des Tages), Schach-Stufen (inklusive Rätsel des Tages), Neue Spiele (Blitz-Brett, Feldfarben) (auf anti-brain-fog.html); Sicherung (Zusammenführen, Laden, antippbare Schach-Karte, auf index.html).
+Browser-Tests mit WebKit (nur macOS): `swiftc -O tests/browser/harness.swift -o <ziel> -framework AppKit -framework WebKit`, dann `<ziel> <url> tests/browser/<szenario>.js <bilder-ordner> [breite] [höhe]`. Der Server (`python3 server.py`) muss laufen. Szenarien: Karteikarten, Bilder, Datensicherheit (auf index.html); Anti Brain Fog, Rekord, Schach-Regeln (Perft, Aufgaben-Erzeuger, Rätsel des Tages), Schach-Stufen (inklusive Rätsel des Tages), Neue Spiele (Blitz-Brett, Feldfarben) (auf anti-brain-fog.html); Zehn-Finger (inklusive Wissens-Seite und Hacks, Breite 1280) (auf anti-brain-fog.html); Sicherung (Zusammenführen, Laden, antippbare Schach-Karte, auf index.html).

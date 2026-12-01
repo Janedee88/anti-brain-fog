@@ -3,6 +3,7 @@
 export const INFO = {
   karten: [
     { rolle: 'trainiert', symbol: '🧠', kopf: 'Im Kopf', text: 'Beim Kopfrechnen arbeiten Stirnhirn und Scheitellappen zusammen: Du hältst Zwischenergebnisse fest und rechnest weiter. Das ist Arbeitsgedächtnis in Aktion.' },
+    { rolle: 'gehirn', symbol: '🧠', kopf: 'Was im Gehirn passiert', text: 'Zahlen und Mengen verarbeitet vor allem eine Furche im Scheitellappen, oben hinten im Kopf. Das Stirnhirn hält Zwischenergebnisse fest. Einfache Ergebnisse wie 7 × 8 ruft man mit Übung direkt aus dem Gedächtnis ab, dabei hilft eine Region am Übergang zum Schläfenlappen (Gyrus angularis). So wird Rechnen schneller und weniger anstrengend.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Im Alltag üben', text: 'Überschlage beim Einkaufen die Summe, bevor du an die Kasse kommst. Rechne Trinkgeld und Rabatte im Kopf, bevor du das Handy zückst.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Zerlegen statt auswendig', text: 'Aus 7 × 8 wird 7 × 10 − 7 × 2. Wer Aufgaben in leichte Teile zerlegt, rechnet meist flexibler als jemand, der nur Ergebnisse auswendig kennt.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Aufrunden und ausgleichen', text: 'Für 49 + 36 rechnest du 50 + 36 und ziehst 1 ab. Bei Preisen wie 4,99 € rechnest du mit 5 € und merkst dir die paar Cent.' },

@@ -247,7 +247,7 @@ try {
 
   // --- Verlauf: Zettel
   klick('[data-aktion=verlauf]'); await warte(400);
-  pruefe('Verlauf: ein Zettel für jedes Spiel und jede Stufe (8 × 4)', $$('.zettel-mini').length === 32, $$('.zettel-mini').length);
+  pruefe('Verlauf: ein Zettel für jedes Spiel und jede Stufe (9 × 4)', $$('.zettel-mini').length === 36, $$('.zettel-mini').length);
   pruefe('Verlauf: gespielte Zettel zeigen Runden und Bestwert', $$('.zettel-mini:not(.leer)').length >= 6 && $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small').textContent.includes('2 Runden · Bestzeit'), $('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht] small')?.textContent);
   await bild(prefix + 'G0-zettel');
   klick('.zettel-mini[data-spiel=kopfrechnen][data-stufe=leicht]'); await warte(250);
@@ -262,7 +262,7 @@ try {
   const notiz = $('.zettel-zeile .v-notiz'); notiz.value = 'Mit Kaffee'; notiz.dispatchEvent(new Event('change', { bubbles: true })); await warte(200);
   pruefe('Zettel: Notiz gespeichert', Object.values(JSON.parse(localStorage.getItem('anti-brain-fog.notizen.v1') || '{}')).includes('Mit Kaffee'));
   klick('[data-aktion=v-zurueck]'); await warte(250);
-  pruefe('Zettel: zurück zur Übersicht', $$('.zettel-mini').length === 32);
+  pruefe('Zettel: zurück zur Übersicht', $$('.zettel-mini').length === 36);
   klick('.zettel-mini[data-spiel=zahlen-merken][data-stufe=leicht]'); await warte(250);
   pruefe('Zettel: Zahlen merken zeigt „Bestwert 3 Ziffern“', $('.zettel-best small')?.textContent.includes('Bestwert') && $('.zettel-best b')?.textContent.includes('3 Ziffern'), $('.zettel-best')?.textContent);
   klick('[data-aktion=v-zurueck]'); await warte(250);

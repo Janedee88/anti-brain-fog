@@ -20,6 +20,7 @@ export const INFO = {
     { symbol: '🤝', kopf: 'Remis', text: 'Unentschieden endet eine Partie bei Patt, wenn beide zustimmen, wenn dieselbe Stellung dreimal vorkommt, nach 50 Zügen beider Seiten ohne Schlagen und ohne Bauernzug, oder wenn keiner mehr matt setzen kann (zum Beispiel nur König gegen König).' },
     { symbol: '⚖︎', kopf: 'Was die Figuren wert sind', text: 'Bauer 1, Springer 3, Läufer 3, Turm 5, Dame 9. Damit prüfst du, ob sich ein Tausch lohnt. Der König ist unbezahlbar.' },
     { symbol: '🧠', kopf: 'Im Kopf', text: 'Schach fordert Vorausdenken und Mustererkennung. Geübte Spieler sehen Stellungen als bekannte Muster statt als einzelne Figuren (Chase und Simon, 1973).' },
+    { rolle: 'gehirn', symbol: '🧠', kopf: 'Was im Gehirn passiert', text: 'Beim Schach planen Bereiche im Stirnhirn Züge voraus, der Scheitellappen verfolgt Linien und Felder. Geübte erkennen ganze Stellungen als Muster. In einer Studie arbeitete bei Schachprofis dabei sogar ein Bereich mit, der sonst Gesichter erkennt (Bilalić und Kollegen, 2011).' },
     { symbol: '💡', kopf: 'Im Alltag üben', text: 'Spiel kurze Partien statt langer und sieh dir nach jeder einen Fehler an. Aus einem erkannten Fehler lernst du mehr als aus zehn gewonnenen Partien.' },
     { symbol: '🔬', kopf: 'Ehrlich gesagt', text: 'Üben macht dich besser im Schach. Dass Schach allgemein klüger macht, ist kaum belegt.' }
   ]

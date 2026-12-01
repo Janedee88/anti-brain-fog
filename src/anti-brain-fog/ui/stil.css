@@ -421,3 +421,45 @@ dialog.figur-beispiel { padding: 0; background: rgb(var(--flaeche)); width: min(
 .ff-knopf.richtig { background: var(--ok-hell); border-color: var(--ok-rand); }
 .ff-knopf.falsch { background: var(--falsch-hell); border-color: var(--falsch-rand); }
 .ff-trick { text-align: center; margin-top: 14px; }
+
+/* Zehn-Finger-Schreiben: Text, Fingerhinweis und eine Tastatur mit einer Farbe je Finger */
+.f-lk, .f-rk { --finger: #f6b3c1; }
+.f-lr, .f-rr { --finger: #f3dc86; }
+.f-lm, .f-rm { --finger: #a6dcc0; }
+.f-lz { --finger: #9fcdf0; }
+.f-rz { --finger: #c4b6f3; }
+.f-daumen { --finger: #d6dbe3; }
+.zf-text { margin: 10px 0 6px; padding: 16px 18px; font: 500 clamp(1.25rem, 4.6vw, 1.6rem) / 1.7 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .02em; background: var(--glas); border: 1px solid var(--kante); border-radius: 18px; word-break: break-word; }
+.zf-text span { border-radius: 4px; }
+.zf-text .getippt { color: var(--muted); }
+.zf-text .jetzt { background: rgba(58, 120, 216, .22); box-shadow: 0 3px 0 #3a78d8; }
+.zf-text .jetzt.leer { padding: 0 .2em; }
+.zf-text .vertippt { animation: vertippt .35s; }
+@keyframes vertippt { 30% { background: rgba(212, 83, 63, .5); transform: translateY(-2px); } }
+.zf-finger { min-height: 1.5em; margin: 4px 0 10px; text-align: center; color: var(--muted); font-size: .92rem; }
+.zf-finger b { color: var(--ink); font-size: 1.05rem; }
+.zf-tastatur { display: flex; flex-direction: column; gap: 4px; width: min(100%, 600px); margin: 0 auto; }
+.zf-reihe { display: flex; gap: 4px; }
+.zf-reihe.einzug1 { padding-left: 3.5%; }
+.zf-reihe.einzug2 { padding-left: 5.5%; }
+.zf-taste {
+  flex: 1 1 0; min-width: 0; display: grid; place-items: center; height: clamp(26px, 6.5vw, 40px); border-radius: 7px;
+  font: 600 clamp(.62rem, 2.4vw, .9rem) var(--sans); color: #2b2f3a; background: var(--finger); opacity: .55; position: relative;
+}
+.zf-taste.breit { flex-grow: 1.6; }
+.zf-taste.leertaste { flex: 0 0 48%; margin: 0 auto; }
+.zf-taste.fuehlbar::after { content: ""; position: absolute; bottom: 4px; width: 26%; height: 2px; border-radius: 2px; background: #2b2f3a; opacity: .55; }
+.zf-taste.an { opacity: 1; transform: translateY(-2px); box-shadow: 0 0 0 3px #3a78d8, 0 6px 12px -4px rgba(0, 0, 0, .35); }
+.zf-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 12px 0 0; font-size: .82rem; color: var(--muted); }
+.zf-legende i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 3px; background: var(--finger); vertical-align: -1px; }
+.zf-erklaerung { text-align: left; margin: 0 2px 12px; }
+.zf-hinweis { margin: 8px 0; padding: 10px 14px; font-size: .9rem; background: var(--hin-bg); color: var(--hin-text); border: 1px solid var(--hin-rand); border-radius: 12px; }
+.grad .grad-zeichen { white-space: nowrap; }
+
+/* Was im Gehirn passiert: eine Karte je Spiel, dann das Allgemeine */
+.wissen-liste { display: flex; flex-direction: column; gap: 10px; }
+.wissen-karte { display: flex; gap: 14px; padding: 14px 16px; background: var(--glas); border: 1px solid var(--kante); border-radius: 18px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.wissen-zeichen { flex: none; width: 40px; text-align: center; font: 400 1.7rem / 1.2 "Apple Symbols", "Segoe UI Symbol", var(--sans); }
+.wissen-karte h4 { margin: 2px 0 4px; font: 700 1rem var(--serif); }
+.wissen-karte p { margin: 0; line-height: 1.5; font-size: .95rem; color: var(--text-mittel); }
+.wissen-ehrlich { margin: 0 2px; line-height: 1.55; font-style: italic; color: var(--text-mittel); }

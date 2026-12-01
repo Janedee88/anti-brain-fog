@@ -3,6 +3,7 @@
 export const INFO = {
   karten: [
     { rolle: 'trainiert', symbol: '🧠', kopf: 'Im Kopf', text: 'Du hältst mehrere Preise im Arbeitsgedächtnis, rundest, rechnest und gleichst wieder aus. Genau das brauchst du an jeder Kasse.' },
+    { rolle: 'gehirn', symbol: '🧠', kopf: 'Was im Gehirn passiert', text: 'Wie beim Kopfrechnen arbeiten Scheitellappen und Stirnhirn zusammen. Dazu kommt mehr Arbeitsgedächtnis: mehrere Preise festhalten, während du rechnest. Runden und Ausgleichen sind Tricks, die das Arbeitsgedächtnis entlasten. Darum fühlen sie sich leichter an.' },
     { rolle: 'wissen', symbol: '💡', kopf: 'Wusstest du?', text: 'Preise wie 2,99 € wirken billiger, weil wir zuerst die vordere Zahl lesen. Wer im Kopf aufrundet, lässt sich davon weniger täuschen.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Im Alltag üben', text: 'Leg beim Einkaufen jeden Artikel gedanklich auf eine laufende Summe. An der Kasse vergleichst du mit dem Bon.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Bargeld zählen', text: 'Zahl ab und zu bar und zähl das Rückgeld nach, bevor du es einsteckst. Das ist die beste Übung für dieses Spiel.' },

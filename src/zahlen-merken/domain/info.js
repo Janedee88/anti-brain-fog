@@ -3,6 +3,7 @@
 export const INFO = {
   karten: [
     { rolle: 'trainiert', symbol: '🧠', kopf: 'Im Kopf', text: 'Dein Arbeitsgedächtnis hält die Ziffern kurz fest, vor allem im Stirnhirn. Rückwärts musst du sie zusätzlich umsortieren, das fordert deutlich mehr.' },
+    { rolle: 'gehirn', symbol: '🧠', kopf: 'Was im Gehirn passiert', text: 'Ziffern kurz zu behalten ist Arbeitsgedächtnis. Eine innere Stimme sagt sie leise vor sich hin, die „phonologische Schleife“, getragen von Sprachregionen und dem Stirnhirn. Rückwärts musst du die Folge zusätzlich umsortieren, das fordert das Stirnhirn stärker. Die meisten Erwachsenen schaffen vorwärts etwa sechs bis sieben Ziffern.' },
     { rolle: 'wissen', symbol: '💡', kopf: 'Wusstest du?', text: 'Gesunde Erwachsene schaffen vorwärts meist fünf bis sieben Ziffern, rückwärts ein bis zwei weniger. Mit dem Alter wird vor allem rückwärts schwerer.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Gruppieren', text: 'Teile Nummern in Päckchen: 0176 48 12 7 statt neun einzelner Ziffern. Wer gruppiert, behält deutlich mehr.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Mit Bildern verbinden', text: 'Verknüpfe jede Zahl mit einem Bild oder einem Ort in deiner Wohnung. Wer Zahlen mit Bildern verbindet, behält sie länger.' },

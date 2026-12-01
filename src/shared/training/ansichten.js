@@ -16,6 +16,7 @@ export function formatWert(einheit, wert) {
     case 'ms': return `${Math.round(wert)} ms`;
     case 'ziffern': return `${Math.round(wert)} Ziffern`;
     case 'richtig': return `${Math.round(wert)} richtig`;
+    case 'anschlaege': return `${Math.round(wert)} Anschläge/min`;
     default: return String(wert);
   }
 }

@@ -5,7 +5,7 @@
 //   Karteikarten: Kategorien und Karten nach ihrer Kennung vereint. Gibt es eine Karte auf beiden Geräten, gilt die aus der Datei
 //                 (so wandert der Lernstand mit). Gelöschte Karten kommen zurück, wenn das andere Gerät sie noch hat.
 //   Ergebnisse:   alle Runden beider Geräte, ohne doppelte, nach Zeit sortiert (höchstens die letzten 400).
-//   Notizen, Rätsel des Tages, gesehene Einführungen: vereint.
+//   Notizen, Rätsel des Tages, gesehene Einführungen, Tipp-Schwächen: vereint.
 export const FORMAT = 'karteikarten-sicherung';
 export const VERSION = 1;
 
@@ -14,7 +14,8 @@ export const SCHLUESSEL = {
   ergebnisse: 'anti-brain-fog.ergebnisse.v1',
   notizen: 'anti-brain-fog.notizen.v1',
   raetsel: 'anti-brain-fog.tagesraetsel.v1',
-  einfuehrung: 'schach-lernen.einfuehrung-gesehen'
+  einfuehrung: 'schach-lernen.einfuehrung-gesehen',
+  schwaechen: 'zehn-finger.schwaechen'
 };
 const MAX_ERGEBNISSE = 400;
 
@@ -70,6 +71,7 @@ export function zusammenfuehren(hier, dort) {
     neu[schluessel] = hierGewinnt ? { ...d, ...h } : { ...h, ...d };
   };
   vereint(SCHLUESSEL.notizen);
+  vereint(SCHLUESSEL.schwaechen);
   vereint(SCHLUESSEL.raetsel, true); // beim Rätsel des Tages zählt der erste Versuch, also der schon vorhandene
 
   const gh = hier[SCHLUESSEL.einfuehrung], gd = dort[SCHLUESSEL.einfuehrung];

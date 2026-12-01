@@ -13,11 +13,13 @@ import { erzeugeKassensturz } from '../../kassensturz/ui/kassensturz-spiel.js';
 import { erzeugeSchach } from '../../schach-lernen/ui/schach-spiel.js';
 import { erzeugeBlitzBrett } from '../../blitz-brett/ui/blitz-brett-spiel.js';
 import { erzeugeFeldfarben } from '../../feldfarben/ui/feldfarben-spiel.js';
+import { erzeugeZehnFinger } from '../../zehn-finger/ui/zehn-finger-spiel.js';
 import { erzeugeTagesraetsel } from '../../schach-lernen/ui/tagesraetsel-ansicht.js';
 import { erzeugeVerlauf } from '../../verlauf/ui/verlauf-ansicht.js';
 import { berechneKlarheit } from '../../verlauf/domain/klarheit.js';
 import { zeichneLandschaft } from './landschaft.js';
 import { bindeSicherung, sicherungHtml } from '../../sicherung/ui/sicherung.js';
+import { zeigeGehirn } from '../../gehirn/ui/gehirn-ansicht.js';
 
 // Das Menü von Anti Brain Fog. Startseite: vier Stufen als Liste. Eine Stufe zeigt alle Spiele
 // dieser Stufe. Spiele mit eigenem Menü (Schach lernen) stehen darunter. Die Spiele selbst liegen in eigenen Domänen.
@@ -25,7 +27,7 @@ import { bindeSicherung, sicherungHtml } from '../../sicherung/ui/sicherung.js';
 // Spiele mit eigenem Menü können mit menueZusatz() etwas unter ihre Stufen setzen (Schach: Beispiele der Figuren).
 const ergebnisse = new LocalStorageErgebnisRepository();
 const bestwerte = new Bestwerte(ergebnisse);
-const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erzeugeBlitzErkennen, erzeugeKassensturz, erzeugeBlitzBrett, erzeugeFeldfarben, erzeugeSchach].map(erzeuge => erzeuge({ bestwerte }));
+const spiele = [erzeugeKopfrechnen, erzeugeFarbwoerter, erzeugeZahlenMerken, erzeugeBlitzErkennen, erzeugeKassensturz, erzeugeBlitzBrett, erzeugeFeldfarben, erzeugeSchach, erzeugeZehnFinger].map(erzeuge => erzeuge({ bestwerte }));
 const etappenSpiele = spiele.filter(s => !s.eigenesMenue);
 const eigeneSpiele = spiele.filter(s => s.eigenesMenue);
 const verlauf = erzeugeVerlauf({ ergebnisse, spiele });
@@ -81,6 +83,14 @@ function zeigeFront() {
         <span class="grad-zeichen" aria-hidden="true">${symbolHtml('📊')}</span>
         <span class="grad-text"><b>Verlauf</b><small>Alle Runden mit Tag, Uhrzeit, Veränderung und Notiz</small></span>
         <span class="grad-best">Diagramm</span>
+      </button>
+    </div>
+    <h3 class="abschnitt">Wissen</h3>
+    <div class="grad-liste">
+      <button class="grad" data-aktion="gehirn">
+        <span class="grad-zeichen" aria-hidden="true">${symbolHtml('🧠')}</span>
+        <span class="grad-text"><b>Was im Gehirn passiert</b><small>Was jedes Training anspricht und was dem Gehirn nachweislich guttut</small></span>
+        <span class="grad-best">Lesen</span>
       </button>
     </div>
     ${hackZeile()}
@@ -190,6 +200,7 @@ document.addEventListener('click', e => {
     case 'stufen': zustand.spiel?.eigenesMenue ? zeigeMenue(zustand.spiel) : zeigeFront(); break;
     case 'spiele': zustand.spiel && !zustand.spiel.eigenesMenue && zustand.stufe ? zeigeEtappe(zustand.stufe) : zeigeFront(); break;
     case 'verlauf': haltAn(); zustand.spiel = null; zustand.lauf = verlauf.zeige(ansicht); break;
+    case 'gehirn': haltAn(); zustand.spiel = null; zustand.lauf = zeigeGehirn(ansicht, spiele); window.scrollTo(0, 0); break;
     case 'tagesraetsel': haltAn(); zustand.spiel = null; zustand.lauf = tagesraetsel.zeige(ansicht, { fertig: () => { aktualisiereSicht(); zeigeFront(); } }); break;
     default: zustand.lauf?.klick?.(el);
   }

@@ -3,6 +3,7 @@
 export const INFO = {
   karten: [
     { rolle: 'trainiert', symbol: '🧠', kopf: 'Im Kopf', text: 'Du testest, wie schnell dein Sehsystem ein kurzes Bild erfasst und deine Aufmerksamkeit dorthin springt. Die Zeit passt sich dir an, du übst immer an deiner Grenze.' },
+    { rolle: 'gehirn', symbol: '🧠', kopf: 'Was im Gehirn passiert', text: 'Ein Bild gelangt über die Sehbahn zuerst in den Hinterkopf, die Sehrinde. Von dort laufen zwei Wege weiter: einer erkennt, was etwas ist, einer, wo es ist. Wie kurz ein Blitz sein darf, zeigt, wie schnell diese Verarbeitung läuft. Dieses Tempo lässt im Alter nach und lässt sich mit gezieltem Training etwas verbessern.' },
     { rolle: 'zeit', symbol: '📈', kopf: 'Bleib dran', text: 'Mit Übung reichen dir kürzere Blitze. Das Tempo des Sehens lässt sich trainieren.' },
     { rolle: 'wissen', symbol: '💡', kopf: 'Wusstest du?', text: 'In der ACTIVE-Studie (rund 2.800 Ältere) hatten Teilnehmende mit Tempotraining und Auffrischung zehn Jahre später etwa 29 % weniger Demenzdiagnosen. Das Training war ein anderes Computerprogramm, nicht dieses Spiel.' },
     { rolle: 'alltag', symbol: '💡', kopf: 'Augen entlasten', text: 'Schau alle 20 Minuten für 20 Sekunden in die Ferne (20-20-20-Regel). Das entlastet die Augen bei langer Bildschirmarbeit.' },

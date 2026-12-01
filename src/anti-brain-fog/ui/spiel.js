@@ -17,6 +17,7 @@ import { erzeugeTagesraetsel } from '../../schach-lernen/ui/tagesraetsel-ansicht
 import { erzeugeVerlauf } from '../../verlauf/ui/verlauf-ansicht.js';
 import { berechneKlarheit } from '../../verlauf/domain/klarheit.js';
 import { zeichneLandschaft } from './landschaft.js';
+import { bindeSicherung, sicherungHtml } from '../../sicherung/ui/sicherung.js';
 
 // Das Menü von Anti Brain Fog. Startseite: vier Stufen als Liste. Eine Stufe zeigt alle Spiele
 // dieser Stufe. Spiele mit eigenem Menü (Schach lernen) stehen darunter. Die Spiele selbst liegen in eigenen Domänen.
@@ -82,7 +83,8 @@ function zeigeFront() {
         <span class="grad-best">Diagramm</span>
       </button>
     </div>
-    ${hackZeile()}`;
+    ${hackZeile()}
+    ${sicherungHtml()}`;
 }
 
 /* ---------- 2. Etappe: alle Spiele dieser Stufe ---------- */
@@ -222,5 +224,6 @@ document.addEventListener('keydown', e => {
 });
 
 bindeInfo();
+bindeSicherung();
 aktualisiereSicht();
 zeigeFront();

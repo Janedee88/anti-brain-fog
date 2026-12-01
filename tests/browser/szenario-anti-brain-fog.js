@@ -102,11 +102,16 @@ try {
   let folge = await lesen();
   pruefe('Zahlen merken: Folge mit 3 Ziffern gezeigt', folge.length === 3, folge.join(''));
   await bild(prefix + 'D1-zahlen-eingabe');
-  await eingeben(folge.join('')); await warte(1200);
+  // Vertippt bei der letzten Ziffer: nichts wird von selbst geprüft, ⌫ löscht, dann ✓
+  await eingeben(folge.slice(0, -1).join('') + ((Number(folge.at(-1)) + 1) % 10)); await warte(400);
+  pruefe('Zahlen merken: nach der letzten Ziffer wird nicht von selbst geprüft', !$('#slots').classList.contains('falsch') && !$('[data-aktion=pruefen]').disabled);
+  klick('[data-aktion=loeschen]');
+  pruefe('Zahlen merken: ⌫ löscht die letzte Ziffer, ✓ ist wieder aus', $$('#slots span').filter(s => s.textContent).length === 2 && $('[data-aktion=pruefen]').disabled);
+  await eingeben(folge.at(-1)); klick('[data-aktion=pruefen]'); await warte(1200);
   pruefe('Zahlen merken: richtige Eingabe wird erkannt', !$('#info')?.textContent.includes('wäre gewesen') && $('#leben').textContent.startsWith('●●●'), $('#leben')?.textContent);
   for (let versuch = 1; versuch <= 3; versuch++) {
     folge = await lesen();
-    await eingeben(folge.map(z => (Number(z) + 1) % 10).join('')); await warte(versuch < 3 ? 2300 : 600);
+    await eingeben(folge.map(z => (Number(z) + 1) % 10).join('')); klick('[data-aktion=pruefen]'); await warte(versuch < 3 ? 2300 : 600);
   }
   await bis(() => $('.ergebnis'), 'Ergebnis Zahlen merken', 8000);
   e = ergebnisse().at(-1);

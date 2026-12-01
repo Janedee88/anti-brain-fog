@@ -183,6 +183,9 @@ a.btn { display: inline-block; color: var(--ink); text-decoration: none; }
 /* Schach-Karten: das Brett vorn (Aufgabe) und hinten (Lösung) */
 .karte-brett { width: min(100%, 250px); margin: 12px auto 4px; }
 .karte-brett svg { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .4); }
+[data-schach-frage] svg { touch-action: manipulation; }
+[data-schach-frage] rect[data-aktion] { cursor: pointer; }
+.karte-brett-hinweis { margin: 8px 0 0; font: 400 .8rem / 1.35 var(--schrift); color: var(--muted); text-align: center; }
 .indexkarte.lern .unten { display: flex; align-items: center; justify-content: center; min-height: 210px; padding: 26px 28px 52px 52px; text-align: center; overflow: hidden; }
 .indexkarte.lern .antwort-flaeche { opacity: 0; transform: translateY(-8px); transition: opacity .5s ease, transform .5s ease; }
 .indexkarte.lern.aufgedeckt .antwort-flaeche { opacity: 1; transform: none; }
@@ -381,3 +384,10 @@ button, .indexkarte.lern, .mini-karte { touch-action: manipulation; }
 
 /* Kleine iPhones (SE, mini): Knöpfe oben etwas schmaler, damit die Kopfzeile nicht umbricht */
 @media (max-width: 380px) { .kopf .btn.klein { padding-inline: 10px; } }
+
+/* Sichern und Laden (Mac und iPhone abgleichen), auf beiden Seiten gleich */
+.sicherung { margin-top: 28px; }
+.sicherung .hinweis-klein { text-align: left; margin: 0 2px 10px; }
+.sicherung .row-knoepfe { justify-content: flex-start; }
+.sicherung-status { min-height: 1.4em; margin: 10px 2px 0; font-size: .88rem; line-height: 1.4; color: var(--gut); }
+.sicherung-status.falsch { color: var(--warn); }

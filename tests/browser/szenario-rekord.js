@@ -18,6 +18,7 @@ async function verlierenBeiZahlenMerken() {
     await bis(() => !$('#tasten').classList.contains('aus'), 'Eingabe beginnt', 20000);
     const n = $$('#slots span').length;
     for (let k = 0; k < n; k++) klick('.taste[data-z="0"]');
+    klick('[data-aktion=pruefen]');
     await warte(i < 2 ? 2300 : 600);
   }
   await bis(() => $('.ergebnis'), 'Ergebnis', 8000);

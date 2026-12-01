@@ -3,6 +3,7 @@ import { zwischendurch } from '../zitate/ui/zitat-anzeige.js';
 import { antwortFlaeche, bildLeisteHtml } from '../karten-bilder/ui/bild-anzeige.js';
 import { bindeBildEditor } from '../karten-bilder/ui/bild-editor.js';
 import { brettSvg } from '../schach-lernen/ui/brett-bild.js';
+import { bindeSicherung, sicherungHtml } from '../sicherung/ui/sicherung.js';
 
 /* ---------- Pastellfarben der Kategorien ---------- */
 const FARBEN = {
@@ -157,6 +158,22 @@ function umdrehen() {
   kartenEl.classList.toggle('aufgedeckt', zustand.umgedreht);
   kartenEl.setAttribute('aria-expanded', zustand.umgedreht);
   $('#aktion').innerHTML = aktionHtml();
+  zeichneSchachFrage();
+}
+
+// Nur das Brett vorn neu zeichnen, damit die Karte nicht neu einfliegt
+function zeichneSchachFrage() {
+  const k = karte(zustand.aktuell);
+  const alt = $('#karte [data-schach-frage]');
+  if (k?.schach && alt) alt.outerHTML = schachBrett(k, 'frage');
+}
+
+function markiereSchachFeld(feld) {
+  const k = karte(zustand.aktuell);
+  if (!k?.schach || zustand.umgedreht) return;
+  if (schachMarken.id !== k.id) Object.assign(schachMarken, { id: k.id, felder: [] });
+  schachMarken.felder = schachMarken.felder.includes(feld) ? schachMarken.felder.filter(f => f !== feld) : [...schachMarken.felder, feld];
+  zeichneSchachFrage();
 }
 
 /* ---------- Training ---------- */
@@ -200,12 +217,28 @@ function schliessen() {
 
 /* ---------- Zeichnen ---------- */
 // Karten aus Schach-Fehlern (Anti Brain Fog) tragen eine Stellung: vorn die Aufgabe, hinten die Lösung auf dem Brett
+// Vorn darf man Felder antippen (die Karte dreht sich dabei nicht um). Beim Aufdecken werden die Markierungen bewertet:
+// grün richtig, rot daneben, gelb übersehen. Lösungsfelder sind die Felder der Aufgabe oder Start und Ziel des richtigen Zuges.
+const schachMarken = { id: null, felder: [] };
+const markenVon = k => (schachMarken.id === k.id ? schachMarken.felder : []);
+const loesungsFelder = s => (s.loesungFelder?.length ? s.loesungFelder : s.pfeile?.find(p => p[2] === 'gruen')?.slice(0, 2) ?? null);
+
 function schachBrett(k, seite) {
   const s = k.schach;
   if (!s) return '';
   if (seite === 'frage') {
-    const markiert = { ...(s.start ? { [s.start]: 'start' } : {}), ...(s.imSchach ? { [s.imSchach]: 'schach' } : {}) };
-    return `<div class="karte-brett">${brettSvg(s.fen, { markiert, pfeile: s.letzterZug ? [[...s.letzterZug, 'blau']] : [] })}</div>`;
+    const markiert = {};
+    const dazu = (feld, m) => { markiert[feld] = [...(markiert[feld] ?? []), m]; };
+    if (s.start) dazu(s.start, 'start');
+    if (s.imSchach) dazu(s.imSchach, 'schach');
+    const marken = markenVon(k);
+    const loesung = zustand.umgedreht && marken.length ? loesungsFelder(s) : null;
+    marken.forEach(f => dazu(f, loesung ? (loesung.includes(f) ? 'richtig' : 'daneben') : 'gewaehlt'));
+    loesung?.filter(f => !marken.includes(f)).forEach(f => dazu(f, 'fehlt'));
+    const hinweis = zustand.umgedreht
+      ? (loesung ? 'Grün: richtig · Rot: daneben · Gelb: übersehen' : '')
+      : 'Tippe Felder an, um deine Antwort zu markieren. Dann tippe auf die Karte.';
+    return `<div class="karte-brett" data-schach-frage>${brettSvg(s.fen, { markiert, pfeile: s.letzterZug ? [[...s.letzterZug, 'blau']] : [], antippbar: !zustand.umgedreht })}${hinweis ? `<p class="karte-brett-hinweis">${hinweis}</p>` : ''}</div>`;
   }
   const markiert = Object.fromEntries((s.loesungFelder ?? []).map(f => [f, 'ziel']));
   return `<div class="karte-brett">${brettSvg(s.fenDanach ?? s.fen, { markiert, pfeile: s.pfeile ?? [] })}</div>`;
@@ -344,6 +377,7 @@ function zeichneBuehneInhalt() {
     return;
   }
   const f = farbeVon(k.kategorieId);
+  if (zustand.neueKarte) schachMarken.id = null; // eine neu gezogene Karte beginnt ohne Markierungen
   b.innerHTML = `
     <div class="kartenkopf"><button class="link" data-aktion="schliessen">‹ Zurück zum Kasten</button>${t ? `<span>Training · noch ${t.queue.length + 1}</span>` : ''}</div>
     <div class="szene" style="--papier:${f.papier};--streifen:${f.streifen}">
@@ -381,7 +415,8 @@ function zeichneVerwaltung() {
       <div class="t"><b>${esc(k.frage)}</b><small>${esc(k.antwort)}</small>${einzeln ? '' : `<span class="kat">${esc(kategorieName(k.kategorieId))}</span>`}</div>
       <button class="icon" data-aktion="karte-bearbeiten" data-id="${k.id}" aria-label="Bearbeiten">✏️</button>
       <button class="icon" data-aktion="karte-loeschen" data-id="${k.id}" aria-label="Löschen">🗑️</button>
-    </div>`).join('') || '<p class="hinweis-klein">Noch keine Karten.</p>'}</div>`;
+    </div>`).join('') || '<p class="hinweis-klein">Noch keine Karten.</p>'}</div>
+    ${sicherungHtml()}`;
 }
 
 // Archiv: alle Karten, bei denen „Got it“ gedrückt wurde. Sie ersetzen den Kartenstapel, solange der Reiter „Archiv“ gewählt ist.
@@ -585,6 +620,7 @@ document.addEventListener('click', e => {
     }
     case 'ziehen': zufallsKarte(); break;
     case 'umdrehen': umdrehen(); break;
+    case 'schach-feld': markiereSchachFeld(el.dataset.feld); break;
     case 'bewerten': bewerten(el.dataset.stand); break;
   }
 });
@@ -630,5 +666,6 @@ window.addEventListener('storage', e => {
   zeichne();
 });
 
+bindeSicherung();
 sichern();
 zeichne();

@@ -35,6 +35,9 @@
 }
 .taste:active { transform: scale(.94); }
 .taste.ok { background: var(--ok-bg); color: var(--ok-text); }
+.taste:disabled { opacity: .4; cursor: default; transform: none; }
+/* Löschen fällt auf, damit man sich traut zu korrigieren */
+.taste[data-aktion=loeschen] { background: var(--hin-bg); color: var(--hin-text); }
 .taste.ganze-zeile { grid-column: 1 / -1; }
 
 /* Kassensturz: der Kassenbon und das Tipp-Fenster vor Stufe 1 */

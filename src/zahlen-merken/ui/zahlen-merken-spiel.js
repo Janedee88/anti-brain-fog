@@ -38,7 +38,7 @@ export function erzeugeZahlenMerken({ bestwerte }) {
           ${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(z => `<button class="taste" data-aktion="ziffer" data-z="${z}">${z}</button>`).join('')}
           <button class="taste" data-aktion="loeschen" aria-label="Letzte Ziffer löschen">⌫</button>
           <button class="taste" data-aktion="ziffer" data-z="0">0</button>
-          <span></span>
+          <button class="taste ok" data-aktion="pruefen" aria-label="Antwort prüfen" disabled>✓</button>
         </div>`;
 
       const zeigeLeben = () => { $('#leben').textContent = '●'.repeat(runde.leben) + '○'.repeat(3 - runde.leben); };
@@ -80,13 +80,19 @@ export function erzeugeZahlenMerken({ bestwerte }) {
           phase = 'eingabe';
           $('#tasten').classList.remove('aus');
           $('#wiederholen').hidden = false;
-          $('#info').textContent = runde.konfig.rueckwaerts ? 'Jetzt rückwärts eingeben!' : 'Jetzt eingeben!';
+          $('#info').textContent = `${runde.konfig.rueckwaerts ? 'Jetzt rückwärts eingeben!' : 'Jetzt eingeben!'} Vertippt? ⌫ löscht. ✓ prüft.`;
           zeigeSlots();
+          zeigeOk();
         }, 700 + folge.length * (runde.konfig.anzeigeMs + PAUSE_MS));
       };
 
+      // ✓ geht erst, wenn alle Ziffern da sind. Geprüft wird nie von selbst: So lässt sich auch die letzte Ziffer noch korrigieren.
+      const zeigeOk = () => { $('[data-aktion=pruefen]').disabled = phase !== 'eingabe' || eingabe.length !== runde.laenge; };
+
       const pruefe = () => {
+        if (phase !== 'eingabe' || eingabe.length !== runde.laenge) return;
         phase = 'pause';
+        zeigeOk();
         $('#wiederholen').hidden = true;
         const laenge = runde.laenge; // vor dem Antworten merken, danach kann die Folge länger sein
         const ergebnis = runde.antworten(eingabe);
@@ -104,12 +110,13 @@ export function erzeugeZahlenMerken({ bestwerte }) {
         if (phase !== 'eingabe' || eingabe.length >= runde.laenge) return;
         eingabe.push(Number(z));
         zeigeSlots();
-        if (eingabe.length === runde.laenge) spaeter(pruefe, 250);
+        zeigeOk();
       };
       const loesche = () => {
         if (phase !== 'eingabe') return;
         eingabe.pop();
         zeigeSlots();
+        zeigeOk();
       };
 
       zeigeFolge();
@@ -119,11 +126,13 @@ export function erzeugeZahlenMerken({ bestwerte }) {
         klick(el) {
           if (el.dataset.aktion === 'ziffer') ziffer(el.dataset.z);
           else if (el.dataset.aktion === 'loeschen') loesche();
+          else if (el.dataset.aktion === 'pruefen') pruefe();
           else if (el.dataset.aktion === 'wiederholen' && phase === 'eingabe') zeigeFolge();
         },
         taste(e) {
           if (/^[0-9]$/.test(e.key)) ziffer(e.key);
           else if (e.key === 'Backspace') loesche();
+          else if (e.key === 'Enter') pruefe();
         }
       };
     }
